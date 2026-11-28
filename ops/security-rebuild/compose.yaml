@@ -1,0 +1,116 @@
+name: ojt2026_security_rebuild_20261128
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ojt_security_rebuild
+      POSTGRES_USER: rebuild_owner
+      POSTGRES_PASSWORD: ${REBUILD_OWNER_PASSWORD:?required}
+      POSTGRES_INITDB_ARGS: --auth-local=scram-sha-256 --auth-host=scram-sha-256
+      REBUILD_SCHEMA_PASSWORD: ${REBUILD_SCHEMA_PASSWORD:?required}
+      REBUILD_APP_PASSWORD: ${REBUILD_APP_PASSWORD:?required}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-roles.sql:/docker-entrypoint-initdb.d/00-init-roles.sql:ro
+    networks:
+      - data
+    healthcheck:
+      test: [CMD, pg_isready, -q, -h, 127.0.0.1, -U, rebuild_owner, -d, ojt_security_rebuild]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+
+  backend:
+    build:
+      context: ../../BE
+    image: ojt2026-security-rebuild-backend:20261128
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/ojt_security_rebuild
+      DB_USERNAME: rebuild_app
+      DB_PASSWORD: ${REBUILD_APP_PASSWORD:?required}
+      SPRING_FLYWAY_USER: rebuild_schema
+      SPRING_FLYWAY_PASSWORD: ${REBUILD_SCHEMA_PASSWORD:?required}
+      JWT_SECRET: ${REBUILD_JWT_SECRET:?required}
+      FRONTEND_ORIGIN: https://localhost:8464
+    networks:
+      - app
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/api/v1/auth/csrf]
+      interval: 5s
+      timeout: 3s
+      retries: 25
+
+  frontend:
+    build:
+      context: ../../FE
+    image: ojt2026-security-rebuild-frontend:20261128
+    networks:
+      - web
+      - app
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1/login]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+
+  gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "127.0.0.1:8464:8464"
+    volumes:
+      - ./gateway.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${REBUILD_PRIVATE_DIR:?required}/tls.crt:/run/lab-tls/tls.crt:ro
+      - ${REBUILD_PRIVATE_DIR:?required}/tls.key:/run/lab-tls/tls.key:ro
+    networks:
+      edge:
+        interface_name: edge0
+        gw_priority: 1
+      web:
+        interface_name: web0
+    depends_on:
+      frontend:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, nginx, -t]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  ids:
+    image: ghcr.io/jasonish/suricata@sha256:5efa4ec213c6f2e9484e18bbafe0ed051781983a833fcc5d660f80bc5a4cd629
+    entrypoint: [suricata]
+    command: [--pcap=web0, -c, /etc/ojt/suricata.yaml, -S, /etc/ojt/local.rules, -l, /var/log/suricata]
+    network_mode: service:gateway
+    depends_on:
+      gateway:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_RAW]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    volumes:
+      - ./suricata.yaml:/etc/ojt/suricata.yaml:ro
+      - ./local.rules:/etc/ojt/local.rules:ro
+      - idslogs:/var/log/suricata
+
+networks:
+  edge: {}
+  web:
+    internal: true
+  app:
+    internal: true
+  data:
+    internal: true
+
+volumes:
+  pgdata: {}
+  idslogs: {}

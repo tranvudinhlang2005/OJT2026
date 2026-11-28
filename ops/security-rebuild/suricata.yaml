@@ -1,0 +1,27 @@
+%YAML 1.1
+---
+runmode: single
+
+pcap:
+  - interface: web0
+    promiscuous: no
+    checksum-checks: auto
+
+stats:
+  enabled: yes
+  interval: 10
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert:
+            payload: no
+            payload-printable: no
+            packet: no
+            metadata: no
+        - stats:
+            totals: yes
+            threads: no

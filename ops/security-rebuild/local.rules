@@ -1,0 +1,5 @@
+# The smoke signature labels only an operator-tagged benign login-page request.
+alert http any any -> any 80 (msg:"OJT candidate IDS health marker"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"/login"; startswith; endswith; http.header; content:"x-ojt-ids-probe|3a 20|rebuild-sanity"; nocase; sid:1008464; rev:1;)
+
+# A new TCP connection toward an unapproved port on the web tier is unexpected.
+alert tcp any any -> any !80 (msg:"OJT web tier unexpected TCP destination"; flags:S; flow:stateless; threshold:type limit,track by_src,count 1,seconds 30; sid:1008465; rev:1;)
