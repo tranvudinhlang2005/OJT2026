@@ -1,6 +1,13 @@
 %YAML 1.1
 ---
 runmode: single
+classification-file: /dev/null
+reference-config-file: /dev/null
+threshold-file: /dev/null
+
+stream:
+  reassembly:
+    depth: 128kb
 
 pcap:
   - interface: web0
