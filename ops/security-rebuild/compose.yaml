@@ -99,7 +99,11 @@ services:
     volumes:
       - ./suricata.yaml:/etc/ojt/suricata.yaml:ro
       - ./local.rules:/etc/ojt/local.rules:ro
-      - idslogs:/var/log/suricata
+      - type: volume
+        source: idslogs
+        target: /var/log/suricata
+        volume:
+          nocopy: true
 
 networks:
   edge: {}
