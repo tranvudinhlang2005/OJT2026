@@ -6,13 +6,15 @@ reference-config-file: /dev/null
 threshold-file: /dev/null
 
 stream:
+  # A local veth capture sees TCP packets before transmit checksum offload.
+  checksum-validation: no
   reassembly:
     depth: 128kb
 
 pcap:
   - interface: web0
     promiscuous: no
-    checksum-checks: auto
+    checksum-checks: no
 
 stats:
   enabled: yes
