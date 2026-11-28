@@ -110,7 +110,7 @@ export function SecurityAlertsCard({ alerts, isLoading }: SecurityAlertsCardProp
                 <th className="px-4 py-2.5">Hành vi</th>
                 <th className="px-4 py-2.5">Tài khoản</th>
                 <th className="px-4 py-2.5">Địa chỉ IP</th>
-                <th className="px-4 py-2.5">Chi tiết cảnh báo</th>
+                <th className="min-w-[18rem] px-4 py-2.5">Chi tiết cảnh báo</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 bg-white">
@@ -137,10 +137,22 @@ export function SecurityAlertsCard({ alerts, isLoading }: SecurityAlertsCardProp
                   <td className="px-4 py-2 text-slate-600">
                     {evt.incident ? (
                       <dl className="grid gap-1 font-mono text-[11px] break-all">
-                        <div><dt className="inline font-semibold">Event ID </dt><dd className="inline">{evt.incident.eventId}</dd></div>
-                        <div><dt className="inline font-semibold">SHA-256 </dt><dd className="inline">{evt.incident.fingerprint}</dd></div>
-                        <div><dt className="inline font-semibold">Trace ID </dt><dd className="inline">{evt.incident.traceId}</dd></div>
-                        <div><dt className="inline font-semibold">Lý do </dt><dd className="inline">{evt.incident.reason}</dd></div>
+                        <div>
+                          <dt className="inline font-semibold">Event ID </dt>
+                          <dd className="inline">{evt.incident.eventId}</dd>
+                        </div>
+                        <div>
+                          <dt className="inline font-semibold">SHA-256 </dt>
+                          <dd className="inline">{evt.incident.fingerprint}</dd>
+                        </div>
+                        <div>
+                          <dt className="inline font-semibold">Trace ID </dt>
+                          <dd className="inline">{evt.incident.traceId}</dd>
+                        </div>
+                        <div>
+                          <dt className="inline font-semibold">Lý do </dt>
+                          <dd className="inline">{evt.incident.reason}</dd>
+                        </div>
                       </dl>
                     ) : '—'}
                   </td>
