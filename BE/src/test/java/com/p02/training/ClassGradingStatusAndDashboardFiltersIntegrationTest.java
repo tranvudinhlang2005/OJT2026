@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.p02.training.common.ApiPaths;
+import com.p02.training.testsupport.CsrfClient;
 import com.p02.training.entity.ClassOffering;
 import com.p02.training.entity.Course;
 import com.p02.training.entity.Instructor;
@@ -21,7 +22,6 @@ import com.p02.training.entity.enums.UserRole;
 import com.p02.training.repository.TestData;
 import com.p02.training.security.AuthCookies;
 import com.p02.training.security.JwtService;
-import com.p02.training.security.SecurityConfig;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 import java.math.BigDecimal;
@@ -173,10 +173,9 @@ class ClassGradingStatusAndDashboardFiltersIntegrationTest {
     void startsAnOpenClassOnItsBusinessStartDate() throws Exception {
         ClassOffering offering = openClass(prefix + "-TODAY", "REVIEW", LocalDate.now(clock), classInstructor);
         entityManager.flush();
-        String csrf = UUID.randomUUID().toString();
-
-        mockMvc.perform(post(ApiPaths.CLASSES + "/" + offering.getId() + "/start")
-                        .cookie(token(admin), new Cookie("XSRF-TOKEN", csrf)).header(SecurityConfig.CSRF_HEADER, csrf))
+        Cookie access = token(admin);
+        mockMvc.perform(CsrfClient.bootstrap(mockMvc, access)
+                        .protect(post(ApiPaths.CLASSES + "/" + offering.getId() + "/start"), access))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
 

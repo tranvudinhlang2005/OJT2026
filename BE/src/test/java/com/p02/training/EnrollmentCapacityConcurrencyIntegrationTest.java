@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.p02.training.common.ApiPaths;
+import com.p02.training.testsupport.CsrfClient;
 import com.p02.training.entity.ClassOffering;
 import com.p02.training.entity.Course;
 import com.p02.training.entity.Instructor;
@@ -15,7 +16,6 @@ import com.p02.training.entity.enums.EnrollmentStatus;
 import com.p02.training.entity.enums.UserRole;
 import com.p02.training.security.AuthCookies;
 import com.p02.training.security.JwtService;
-import com.p02.training.security.SecurityConfig;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 import java.time.Clock;
@@ -116,11 +116,10 @@ class EnrollmentCapacityConcurrencyIntegrationTest {
     }
 
     private Outcome enroll(Long classId, User studentAccount) throws Exception {
-        String csrf = UUID.randomUUID().toString();
         Cookie access = new Cookie(AuthCookies.ACCESS_TOKEN,
                 jwtService.issue(studentAccount.getId(), studentAccount.getTokenVersion()));
-        var reply = mockMvc.perform(post(ApiPaths.ENROLLMENTS)
-                        .cookie(access, new Cookie("XSRF-TOKEN", csrf)).header(SecurityConfig.CSRF_HEADER, csrf)
+        var reply = mockMvc.perform(CsrfClient.bootstrap(mockMvc, access)
+                        .protect(post(ApiPaths.ENROLLMENTS), access)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"classId\":" + classId + "}"))
                 .andReturn().getResponse();
         String code = reply.getStatus() == HttpStatus.CREATED.value() ? null

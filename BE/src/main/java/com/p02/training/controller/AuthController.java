@@ -6,7 +6,9 @@ import com.p02.training.dto.request.LoginRequest;
 import com.p02.training.dto.response.AuthUserResponse;
 import com.p02.training.security.AuthCookies;
 import com.p02.training.security.AuthenticatedUser;
+import com.p02.training.security.SignedCsrfTokenRepository;
 import com.p02.training.service.AuthService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -25,9 +27,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final SignedCsrfTokenRepository csrfTokens;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, SignedCsrfTokenRepository csrfTokens) {
         this.authService = authService;
+        this.csrfTokens = csrfTokens;
     }
 
     /** Public. Issues the XSRF-TOKEN cookie the frontend must echo in X-XSRF-TOKEN (spec 0.2). */
@@ -40,16 +44,20 @@ public class AuthController {
 
     /** Public, CSRF-protected. 200 {userId, fullName, role} and the httpOnly access-token cookie. */
     @PostMapping("/login")
-    public ResponseEntity<AuthUserResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<AuthUserResponse> login(@Valid @RequestBody LoginRequest request,
+            HttpServletResponse response) {
         AuthService.LoginResult result = authService.login(request);
+        csrfTokens.startSession(response, result.token());
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, AuthCookies.accessToken(result.token()).toString())
                 .body(result.user());
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(@AuthenticationPrincipal AuthenticatedUser currentUser) {
+    public ResponseEntity<Void> logout(@AuthenticationPrincipal AuthenticatedUser currentUser,
+            HttpServletResponse response) {
         authService.logout(currentUser);
+        csrfTokens.clearCookies(response);
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, AuthCookies.cleared().toString())
                 .build();
@@ -63,8 +71,9 @@ public class AuthController {
     /** The change revokes every token, this one included, so the now-useless cookie is cleared. */
     @PatchMapping("/password")
     public ResponseEntity<Void> changePassword(@AuthenticationPrincipal AuthenticatedUser currentUser,
-            @Valid @RequestBody ChangePasswordRequest request) {
+            @Valid @RequestBody ChangePasswordRequest request, HttpServletResponse response) {
         authService.changePassword(currentUser, request);
+        csrfTokens.clearCookies(response);
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, AuthCookies.cleared().toString())
                 .build();

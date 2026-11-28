@@ -39,7 +39,7 @@ public class LoginAttemptService {
 
     /**
      * A wrong password: failed_login_count + 1. On the fifth, sets locked_until = now + 15 minutes,
-     * resets the count to 0 and logs ACCOUNT_LOCKED. An account that another attempt locked in the
+     * resets the count to 0, revokes existing tokens and logs ACCOUNT_LOCKED. A user already locked in the
      * meantime is left unchanged, so attempts during a lock do not count towards the next one.
      */
     @Transactional
@@ -54,6 +54,7 @@ public class LoginAttemptService {
             Instant lockedUntil = now.plus(LOCK_DURATION);
             user.setFailedLoginCount(0);
             user.setLockedUntil(lockedUntil);
+            user.setTokenVersion(user.getTokenVersion() + 1);
             Map<String, Object> details = new LinkedHashMap<>();
             details.put("userId", user.getId());
             details.put("lockedUntil", lockedUntil.toString());

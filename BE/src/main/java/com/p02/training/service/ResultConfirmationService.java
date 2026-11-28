@@ -84,6 +84,7 @@ public class ResultConfirmationService {
         ClassOffering classOffering = locks.lockClass(classId);
         requireSubmitted(classOffering);
         classOffering.setGradingStatus(GradingStatus.DRAFT);
+        classOffering.setGradingVersion(classOffering.getGradingVersion() + 1);
         classOffering.setReturnReason(reason);
         resultService.logGradingChange(actor, classOffering, GradingStatus.SUBMITTED, GradingStatus.DRAFT,
                 Map.of("reason", reason));
@@ -145,6 +146,7 @@ public class ResultConfirmationService {
         }
 
         classOffering.setGradingStatus(GradingStatus.CONFIRMED);
+        classOffering.setGradingVersion(classOffering.getGradingVersion() + 1);
         classOffering.setConfirmedAt(Instant.now(clock));
         classOffering.setConfirmedBy(userRepository.getReferenceById(actor.id()));
         Map<String, Object> extra = new LinkedHashMap<>();

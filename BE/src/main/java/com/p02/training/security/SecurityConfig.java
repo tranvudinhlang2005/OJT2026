@@ -3,21 +3,26 @@ package com.p02.training.security;
 import com.p02.training.common.ApiPaths;
 import com.p02.training.common.TraceIdFilter;
 import com.p02.training.config.AppProperties;
+import com.p02.training.config.JwtProperties;
 import com.p02.training.entity.enums.UserRole;
+import jakarta.servlet.http.HttpServletRequest;
+import java.time.Clock;
+import java.util.Collections;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.context.NullSecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.web.cors.CorsConfiguration;
@@ -49,16 +54,16 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityErrorHandler errorHandler,
             AccessTokenAuthenticator accessTokenAuthenticator, LoginRateLimiter loginRateLimiter,
-            Environment environment) throws Exception {
+            Environment environment, AppProperties properties, SignedCsrfTokenRepository csrfTokens) throws Exception {
         boolean dev = environment.acceptsProfiles(Profiles.of(DEV_PROFILE));
         http
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf
-                        .csrfTokenRepository(csrfTokenRepository())
-                        // Compare the raw token. The default handler expects a masked value,
-                        // which does not fit the plain cookie/header double-submit in spec 0.2.
-                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        .csrfTokenRepository(csrfTokens)
+                        .csrfTokenRequestHandler(csrfHeaderHandler(properties.cors().allowedOrigin())))
+                // The JWT filter rebuilds authentication on each read. Login explicitly rotates CSRF.
+                .securityContext(context -> context.securityContextRepository(new NullSecurityContextRepository()))
+                .sessionManagement(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
@@ -166,12 +171,22 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    private static CookieCsrfTokenRepository csrfTokenRepository() {
-        // Readable by JavaScript on purpose, because the frontend copies it into the header.
-        CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
-        repository.setCookiePath("/");
-        repository.setHeaderName(CSRF_HEADER);
-        repository.setCookieCustomizer(cookie -> cookie.secure(true).sameSite("Strict"));
-        return repository;
+    @Bean
+    public SignedCsrfTokenRepository csrfTokens(JwtProperties properties, Clock clock) {
+        return new SignedCsrfTokenRepository(properties, clock);
+    }
+
+    private static CsrfTokenRequestAttributeHandler csrfHeaderHandler(String allowedOrigin) {
+        return new CsrfTokenRequestAttributeHandler() {
+            @Override
+            public String resolveCsrfTokenValue(HttpServletRequest request, CsrfToken token) {
+                List<String> origins = Collections.list(request.getHeaders(HttpHeaders.ORIGIN));
+                // A client without an Origin still needs the signed cookie/header pair.
+                if (!origins.isEmpty() && !origins.equals(List.of(allowedOrigin))) {
+                    return null;
+                }
+                return request.getHeader(token.getHeaderName());
+            }
+        };
     }
 }

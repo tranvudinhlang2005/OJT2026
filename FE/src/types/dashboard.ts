@@ -28,14 +28,19 @@ export interface SecurityEvent {
   action: SecurityActionType;
   username: string;
   ipAddress: string;
-  detail?: string;
+  incident?: {
+    eventId: string;
+    fingerprint: string;
+    traceId: string;
+    reason: 'ACCESS_POLICY' | 'CSRF_INVALID' | 'AUTHENTICATION_REJECTED';
+  };
 }
 
 export interface SecurityAlerts {
   from: string;
   to: string;
   counts: Record<SecurityActionType, number>;
-  recentEvents: SecurityEvent[];
+  recentEvents?: SecurityEvent[];
 }
 
 export interface GradeAuditLogItem {

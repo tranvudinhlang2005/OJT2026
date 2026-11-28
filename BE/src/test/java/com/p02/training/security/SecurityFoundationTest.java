@@ -11,6 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.p02.training.TrainingManagementApplication;
+import com.p02.training.testsupport.CsrfClient;
+import com.p02.training.config.JwtProperties;
+import com.p02.training.config.ClockConfig;
 import com.p02.training.audit.SecurityAuditLogger;
 import com.p02.training.common.ApiPaths;
 import com.p02.training.common.TraceIdFilter;
@@ -32,7 +35,6 @@ import com.p02.training.service.ScheduleService;
 import com.p02.training.service.SessionService;
 import com.p02.training.service.StudentService;
 import com.p02.training.service.UserService;
-import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -48,8 +50,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 @WebMvcTest
-@EnableConfigurationProperties(AppProperties.class)
-@Import({SecurityConfig.class, SecurityErrorHandler.class, LoginRateLimiter.class})
+@EnableConfigurationProperties({AppProperties.class, JwtProperties.class})
+@Import({SecurityConfig.class, SecurityErrorHandler.class, LoginRateLimiter.class, ClockConfig.class})
 @TestPropertySource(properties = "app.cors.allowed-origin=https://frontend.test")
 class SecurityFoundationTest {
 
@@ -158,18 +160,17 @@ class SecurityFoundationTest {
 
     @Test
     void mismatchedCsrfHeaderIs403() throws Exception {
+        CsrfClient client = CsrfClient.bootstrap(mockMvc);
         mockMvc.perform(post(ANY_ENDPOINT).with(user("demo"))
-                        .cookie(new Cookie("XSRF-TOKEN", "cookie-value"))
-                        .header(SecurityConfig.CSRF_HEADER, "other-value"))
+                        .cookie(client.binding(), client.token())
+                        .header(SecurityConfig.CSRF_HEADER, "incorrect-header"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
     }
 
     @Test
     void matchingDoubleSubmitTokenPassesCsrf() throws Exception {
-        mockMvc.perform(post(ANY_ENDPOINT).with(user("demo"))
-                        .cookie(new Cookie("XSRF-TOKEN", "same-value"))
-                        .header(SecurityConfig.CSRF_HEADER, "same-value"))
+        mockMvc.perform(CsrfClient.bootstrap(mockMvc).protect(post(ANY_ENDPOINT)).with(user("demo")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
@@ -236,9 +237,7 @@ class SecurityFoundationTest {
 
     @Test
     void noDefaultLogoutEndpointExists() throws Exception {
-        mockMvc.perform(post("/logout").with(user("demo"))
-                        .cookie(new Cookie("XSRF-TOKEN", "same-value"))
-                        .header(SecurityConfig.CSRF_HEADER, "same-value"))
+        mockMvc.perform(CsrfClient.bootstrap(mockMvc).protect(post("/logout")).with(user("demo")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }

@@ -175,6 +175,7 @@ public class AttendanceService {
             throw ApiException.conflict("ATTENDANCE_INCOMPLETE", "Còn " + missing + " học viên chưa được điểm danh");
         }
         session.setAttendanceLocked(true);
+        session.setAttendanceVersion(session.getAttendanceVersion() + 1);
         session.setLockedBy(userRepository.getReferenceById(viewer.id()));
         session.setLockedAt(Instant.now(clock));
         auditLogger.record(SecurityAction.SESSION_LOCK, viewer.username(), sessionDetails(classOffering, session));
@@ -204,6 +205,7 @@ public class AttendanceService {
         }
         if (session.isAttendanceLocked()) {
             session.setAttendanceLocked(false);
+            session.setAttendanceVersion(session.getAttendanceVersion() + 1);
             session.setUnlockReason(reason);
             Map<String, Object> details = sessionDetails(classOffering, session);
             details.put("reason", reason);

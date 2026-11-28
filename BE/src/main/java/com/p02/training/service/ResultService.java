@@ -187,6 +187,7 @@ public class ResultService {
             throw ApiException.conflict("GRADES_INCOMPLETE", "Còn " + incomplete + " học viên chưa đủ điểm");
         }
         classOffering.setGradingStatus(GradingStatus.SUBMITTED);
+        classOffering.setGradingVersion(classOffering.getGradingVersion() + 1);
         classOffering.setSubmittedAt(Instant.now(clock));
         classOffering.setSubmittedBy(userRepository.getReferenceById(viewer.id()));
         logGradingChange(viewer, classOffering, GradingStatus.DRAFT, GradingStatus.SUBMITTED);

@@ -1,5 +1,7 @@
 package com.p02.training.service;
 
+import com.p02.training.audit.SecurityIncident;
+
 import com.p02.training.dto.response.DashboardClassResponse;
 import com.p02.training.dto.response.DashboardSummaryResponse;
 import com.p02.training.dto.response.GradeAuditLogResponse;
@@ -216,7 +218,7 @@ public class DashboardService {
                     .findTop20ByActionInAndCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtDescIdDesc(
                             ALERT_ACTIONS, period[0], period[1]).stream()
                     .map(log -> new SecurityAlertsResponse.Event(log.getCreatedAt(), log.getAction(), log.getUsername(),
-                            log.getIpAddress()))
+                            log.getIpAddress(), SecurityIncident.fromAudit(log.getAction(), log.getDetails())))
                     .toList();
         }
         return new SecurityAlertsResponse(period[0], period[1], counts, recent);

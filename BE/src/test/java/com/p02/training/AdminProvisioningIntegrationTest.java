@@ -9,13 +9,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.p02.training.common.ApiPaths;
+import com.p02.training.testsupport.CsrfClient;
 import com.p02.training.config.ActiveAdminStartupCheck;
 import com.p02.training.entity.User;
 import com.p02.training.entity.enums.UserRole;
 import com.p02.training.repository.UserRepository;
 import com.p02.training.security.AuthCookies;
 import com.p02.training.security.JwtService;
-import com.p02.training.security.SecurityConfig;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 import java.io.IOException;
@@ -55,7 +55,6 @@ import org.springframework.transaction.annotation.Transactional;
 @EnabledIfEnvironmentVariable(named = "DB_PASSWORD", matches = ".+")
 class AdminProvisioningIntegrationTest {
 
-    private static final String CSRF = "csrf-value";
     private static final String PASSWORD = "Manager123";
     private static final Path FIRST_ADMIN_SCRIPT = Path.of("scripts", "create-first-admin.sql");
 
@@ -151,7 +150,7 @@ class AdminProvisioningIntegrationTest {
                 {"username":"new.admin","email":"new.admin@test.local","password":"Admin12345",
                  "fullName":"New Admin","role":"TRAINING_ADMIN"}""";
 
-        mockMvc.perform(withCsrf(post(ApiPaths.USERS)).cookie(tokenOf(adminA))
+        mockMvc.perform(withCsrf(post(ApiPaths.USERS), tokenOf(adminA))
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ROLE_CHANGE_NOT_ALLOWED"))
@@ -245,8 +244,7 @@ class AdminProvisioningIntegrationTest {
 
     private ResultActions changeRole(User actor, User target, UserRole role)
             throws Exception {
-        return mockMvc.perform(withCsrf(patch(ApiPaths.USERS + "/" + target.getId() + "/role"))
-                .cookie(tokenOf(actor))
+        return mockMvc.perform(withCsrf(patch(ApiPaths.USERS + "/" + target.getId() + "/role"), tokenOf(actor))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"role\":\"" + role.name() + "\"}"));
     }
@@ -261,8 +259,9 @@ class AdminProvisioningIntegrationTest {
         return new Cookie(AuthCookies.ACCESS_TOKEN, jwtService.issue(user.getId(), user.getTokenVersion()));
     }
 
-    private static MockHttpServletRequestBuilder withCsrf(MockHttpServletRequestBuilder builder) {
-        return builder.cookie(new Cookie("XSRF-TOKEN", CSRF)).header(SecurityConfig.CSRF_HEADER, CSRF);
+    private MockHttpServletRequestBuilder withCsrf(MockHttpServletRequestBuilder builder, Cookie... access)
+            throws Exception {
+        return CsrfClient.bootstrap(mockMvc, access).protect(builder, access);
     }
 
     private long countAdminRows() {

@@ -92,7 +92,7 @@ export function SecurityAlertsCard({ alerts, isLoading }: SecurityAlertsCardProp
         </div>
       </div>
 
-      <div className="mt-5">
+      {alerts.recentEvents && <div className="mt-5">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
             20 sự kiện an ninh mới nhất (Nhật ký thời gian thực)
@@ -114,7 +114,7 @@ export function SecurityAlertsCard({ alerts, isLoading }: SecurityAlertsCardProp
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 bg-white">
-              {(Array.isArray(alerts.recentEvents) ? alerts.recentEvents : []).map((evt) => (
+              {alerts.recentEvents.map((evt) => (
                 <tr key={evt.id} className="hover:bg-slate-50/80 transition">
                   <td className="px-4 py-2 text-slate-500 whitespace-nowrap">
                     <span className="flex items-center gap-1 font-mono text-[11px]">
@@ -134,15 +134,22 @@ export function SecurityAlertsCard({ alerts, isLoading }: SecurityAlertsCardProp
                       {evt.ipAddress}
                     </span>
                   </td>
-                  <td className="px-4 py-2 text-slate-600 max-w-xs truncate" title={evt.detail}>
-                    {evt.detail || '—'}
+                  <td className="px-4 py-2 text-slate-600">
+                    {evt.incident ? (
+                      <dl className="grid gap-1 font-mono text-[11px] break-all">
+                        <div><dt className="inline font-semibold">Event ID </dt><dd className="inline">{evt.incident.eventId}</dd></div>
+                        <div><dt className="inline font-semibold">SHA-256 </dt><dd className="inline">{evt.incident.fingerprint}</dd></div>
+                        <div><dt className="inline font-semibold">Trace ID </dt><dd className="inline">{evt.incident.traceId}</dd></div>
+                        <div><dt className="inline font-semibold">Lý do </dt><dd className="inline">{evt.incident.reason}</dd></div>
+                      </dl>
+                    ) : '—'}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

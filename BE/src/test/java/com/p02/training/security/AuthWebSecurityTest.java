@@ -16,6 +16,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.p02.training.audit.SecurityAuditLogger;
+import com.p02.training.audit.SecurityIncident;
+import com.p02.training.testsupport.CsrfClient;
+import com.p02.training.config.JwtProperties;
+import com.p02.training.config.ClockConfig;
 import com.p02.training.common.ApiPaths;
 import com.p02.training.config.AppProperties;
 import com.p02.training.dto.response.AuthUserResponse;
@@ -58,14 +62,13 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 /** TR01 web security wiring, with services mocked: cookie authentication, role rule, CSRF, rate limit. */
 @WebMvcTest
-@EnableConfigurationProperties(AppProperties.class)
-@Import({SecurityConfig.class, SecurityErrorHandler.class, LoginRateLimiter.class})
+@EnableConfigurationProperties({AppProperties.class, JwtProperties.class})
+@Import({SecurityConfig.class, SecurityErrorHandler.class, LoginRateLimiter.class, ClockConfig.class})
 @TestPropertySource(properties = "app.cors.allowed-origin=https://frontend.test")
 class AuthWebSecurityTest {
 
     private static final String ADMIN_TOKEN = "admin-token";
     private static final String STUDENT_TOKEN = "student-token";
-    private static final String CSRF = "csrf-value";
 
     @Autowired
     private MockMvc mockMvc;
@@ -147,7 +150,8 @@ class AuthWebSecurityTest {
         when(authService.login(any())).thenReturn(new AuthService.LoginResult("the-jwt",
                 new AuthUserResponse(1L, "Admin", UserRole.TRAINING_ADMIN)));
 
-        MvcResult result = mockMvc.perform(withCsrf(post(ApiPaths.LOGIN))
+        CsrfClient previous = CsrfClient.bootstrap(mockMvc);
+        MvcResult result = mockMvc.perform(previous.protect(post(ApiPaths.LOGIN))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"admin\",\"password\":\"Secret123\"}"))
                 .andExpect(status().isOk())
@@ -161,6 +165,67 @@ class AuthWebSecurityTest {
                 .findFirst().orElseThrow();
         assertThat(setCookie).contains("HttpOnly", "Secure", "SameSite=Strict", "Max-Age=1800", "Path=/");
         assertThat(result.getResponse().getContentAsString()).doesNotContain("the-jwt");
+        CsrfClient rotated = CsrfClient.from(result.getResponse());
+        assertThat(rotated.token().getValue()).isNotEqualTo(previous.token().getValue());
+        assertThat(rotated.binding().getValue()).isNotEqualTo(previous.binding().getValue());
+    }
+
+    @Test
+    void successfulLoginIssuesCredentialsForItsAuthenticatedSession() throws Exception {
+        when(authService.login(any())).thenReturn(new AuthService.LoginResult(ADMIN_TOKEN,
+                new AuthUserResponse(1L, "Admin", UserRole.TRAINING_ADMIN)));
+        CsrfClient anonymous = CsrfClient.bootstrap(mockMvc);
+        MvcResult login = mockMvc.perform(anonymous.protect(post(ApiPaths.LOGIN))
+                        .header(HttpHeaders.ORIGIN, "https://frontend.test")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"admin\",\"password\":\"Secret123\"}"))
+                .andExpect(status().isOk()).andReturn();
+
+        CsrfClient authenticated = CsrfClient.from(login.getResponse());
+        assertThat(authenticated.binding().isHttpOnly()).isTrue();
+        assertThat(authenticated.binding().getSecure()).isTrue();
+        assertThat(authenticated.binding().getDomain()).isNull();
+        mockMvc.perform(get(ApiPaths.AUTH + "/me")
+                        .cookie(authenticated.binding(), authenticated.token(), token(ADMIN_TOKEN)))
+                .andExpect(status().isOk())
+                .andExpect(cookie().doesNotExist("__Host-P02-CSRF"))
+                .andExpect(cookie().doesNotExist("XSRF-TOKEN"));
+        mockMvc.perform(get(ApiPaths.CSRF)
+                        .cookie(authenticated.binding(), authenticated.token(), token(ADMIN_TOKEN)))
+                .andExpect(status().isNoContent())
+                .andExpect(cookie().doesNotExist("__Host-P02-CSRF"))
+                .andExpect(cookie().doesNotExist("XSRF-TOKEN"));
+        mockMvc.perform(authenticated.protect(post(ApiPaths.AUTH + "/logout"), token(ADMIN_TOKEN)))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void csrfCredentialDoesNotAuthorizeAWriteInADifferentSession() throws Exception {
+        CsrfClient admin = CsrfClient.bootstrap(mockMvc, token(ADMIN_TOKEN));
+        mockMvc.perform(admin.protect(post(ApiPaths.AUTH + "/logout"), token(STUDENT_TOKEN)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
+        verify(authService, never()).logout(any());
+    }
+
+    @Test
+    void writeFromAnUntrustedOriginIsRejectedBeforeTheService() throws Exception {
+        CsrfClient admin = CsrfClient.bootstrap(mockMvc, token(ADMIN_TOKEN));
+        mockMvc.perform(admin.protect(post(ApiPaths.AUTH + "/logout"), token(ADMIN_TOKEN))
+                        .header(HttpHeaders.ORIGIN, "https://untrusted.test"))
+                .andExpect(status().isForbidden());
+        verify(authService, never()).logout(any());
+    }
+
+    @Test
+    void signedWriteRequiresTheHeader() throws Exception {
+        CsrfClient admin = CsrfClient.bootstrap(mockMvc, token(ADMIN_TOKEN));
+        mockMvc.perform(post(ApiPaths.AUTH + "/logout")
+                        .cookie(token(ADMIN_TOKEN), admin.binding(), admin.token())
+                        .param("_csrf", admin.token().getValue()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
+        verify(authService, never()).logout(any());
     }
 
     @Test
@@ -227,20 +292,23 @@ class AuthWebSecurityTest {
     }
 
     @Test
-    void loggedInWriteWithoutCsrfIs403CsrfAndIsNotAnAccessDeniedEvent() throws Exception {
+    void loggedInWriteWithoutCsrfIs403AndRecordsTheCsrfReason() throws Exception {
         mockMvc.perform(post(ApiPaths.AUTH + "/logout").cookie(token(ADMIN_TOKEN)))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
 
-        verify(auditLogger, never()).recordIndependently(any(), any(), anyMap());
+        verify(auditLogger).recordIndependently(eq(SecurityAction.ACCESS_DENIED), eq("admin"), anyMap(),
+                eq(SecurityIncident.Reason.CSRF_INVALID));
         verify(authService, never()).logout(any());
     }
 
     @Test
     void logoutClearsTheCookie() throws Exception {
-        mockMvc.perform(withCsrf(post(ApiPaths.AUTH + "/logout")).cookie(token(ADMIN_TOKEN)))
+        mockMvc.perform(withCsrf(post(ApiPaths.AUTH + "/logout"), token(ADMIN_TOKEN)))
                 .andExpect(status().isNoContent())
-                .andExpect(cookie().maxAge(AuthCookies.ACCESS_TOKEN, 0));
+                .andExpect(cookie().maxAge(AuthCookies.ACCESS_TOKEN, 0))
+                .andExpect(cookie().maxAge("XSRF-TOKEN", 0))
+                .andExpect(cookie().maxAge("__Host-P02-CSRF", 0));
     }
 
     @Test
@@ -250,11 +318,12 @@ class AuthWebSecurityTest {
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 
-    private static MockHttpServletRequestBuilder withCsrf(MockHttpServletRequestBuilder builder) {
-        return builder.cookie(csrfCookie()).header(SecurityConfig.CSRF_HEADER, CSRF);
+    private MockHttpServletRequestBuilder withCsrf(MockHttpServletRequestBuilder builder, Cookie... access)
+            throws Exception {
+        return CsrfClient.bootstrap(mockMvc, access).protect(builder, access);
     }
 
-    private static MockHttpServletRequestBuilder loginFrom(String ip) {
+    private MockHttpServletRequestBuilder loginFrom(String ip) throws Exception {
         return withCsrf(post(ApiPaths.LOGIN))
                 .with(request -> {
                     request.setRemoteAddr(ip);
@@ -262,10 +331,6 @@ class AuthWebSecurityTest {
                 })
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}");
-    }
-
-    private static Cookie csrfCookie() {
-        return new Cookie("XSRF-TOKEN", CSRF);
     }
 
     private static Cookie token(String value) {

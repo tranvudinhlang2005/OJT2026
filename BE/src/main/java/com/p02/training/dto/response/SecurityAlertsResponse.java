@@ -1,6 +1,7 @@
 package com.p02.training.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.p02.training.audit.SecurityIncident;
 import com.p02.training.entity.enums.SecurityAction;
 import java.time.Instant;
 import java.util.List;
@@ -18,8 +19,8 @@ public record SecurityAlertsResponse(
         Map<SecurityAction, Long> counts,
         @JsonInclude(JsonInclude.Include.NON_NULL) List<Event> recentEvents) {
 
-    /** Time, action, username and IP. The event's details are not included. */
+    /** The raw audit details stay in the database. Only verified incident metadata is exposed. */
     public record Event(Instant createdAt, SecurityAction action, @Nullable String username,
-            @Nullable String ipAddress) {
+            @Nullable String ipAddress, @JsonInclude(JsonInclude.Include.NON_NULL) SecurityIncident incident) {
     }
 }

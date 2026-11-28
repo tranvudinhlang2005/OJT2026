@@ -47,6 +47,7 @@ interface BackendSecurityAlertsResponse {
     action: SecurityActionType;
     username: string;
     ipAddress: string;
+    incident?: NonNullable<SecurityAlerts['recentEvents']>[number]['incident'];
   }>;
 }
 
@@ -186,12 +187,13 @@ export const dashboardService = {
       ACCESS_DENIED: data.counts?.ACCESS_DENIED || 0,
     };
 
-    const recentEvents = (data.recentEvents || []).map((e, idx) => ({
+    const recentEvents = data.recentEvents?.map((e, idx) => ({
       id: `sec-${idx}-${e.createdAt}`,
       createdAt: e.createdAt,
       action: e.action,
       username: e.username,
       ipAddress: e.ipAddress,
+      incident: e.incident,
     }));
 
     return {
