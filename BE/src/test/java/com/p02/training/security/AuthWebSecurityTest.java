@@ -34,6 +34,7 @@ import com.p02.training.service.ClassRosterService;
 import com.p02.training.service.ClassService;
 import com.p02.training.service.CourseService;
 import com.p02.training.service.DashboardService;
+import com.p02.training.service.FirewallService;
 import com.p02.training.service.EnrollmentService;
 import com.p02.training.service.InstructorService;
 import com.p02.training.service.ResultConfirmationService;
@@ -129,6 +130,9 @@ class AuthWebSecurityTest {
 
     @MockitoBean
     private DashboardService dashboardService;
+
+    @MockitoBean
+    private FirewallService firewallService;
 
     @BeforeEach
     void setUp() {

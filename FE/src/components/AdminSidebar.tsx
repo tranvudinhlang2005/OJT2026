@@ -6,6 +6,7 @@ import {
     CalendarDays,
     CheckSquare,
     GraduationCap,
+    ShieldCheck,
     LogOut
 } from 'lucide-react';
 import { ROUTES } from '../routes/paths';
@@ -21,6 +22,7 @@ export function AdminSidebar() {
 
     const menuItems = [
         { label: 'Tổng quan', path: ROUTES.ADMIN.DASHBOARD, icon: LayoutDashboard, end: true },
+        { label: 'Firewall', path: ROUTES.ADMIN.FIREWALL, icon: ShieldCheck },
         ...(!isManager ? [{ label: 'Tài khoản & Hồ sơ', path: ROUTES.ADMIN.USERS, icon: Users }] : []),
         { label: isManager ? 'Danh mục Khóa học' : 'Khóa học & Phòng học', path: ROUTES.ADMIN.COURSES_ROOMS, icon: BookOpen },
         { label: 'Lớp & Lịch học', path: ROUTES.ADMIN.CLASSES, icon: CalendarDays },

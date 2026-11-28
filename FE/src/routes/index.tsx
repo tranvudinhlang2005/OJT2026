@@ -53,6 +53,13 @@ export const router = createBrowserRouter([
             },
           },
           {
+            path: 'firewall',
+            lazy: async () => {
+              const { default: FirewallPage } = await import('../pages/admin/FirewallPage');
+              return { Component: FirewallPage };
+            },
+          },
+          {
             path: 'courses-rooms',
             lazy: async () => {
               const { default: CoursesRoomsPage } = await import('../pages/admin/CoursesRoomsPage');

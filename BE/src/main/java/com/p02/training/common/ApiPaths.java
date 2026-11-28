@@ -27,6 +27,7 @@ public final class ApiPaths {
     public static final String MY_SCHEDULE = V1 + "/me/schedule";
     public static final String DASHBOARD = V1 + "/dashboard";
     public static final String AUDIT = V1 + "/audit";
+    public static final String FIREWALL = V1 + "/firewall";
 
     private ApiPaths() {
     }

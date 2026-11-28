@@ -145,6 +145,8 @@ public class SecurityConfig {
                         // TR18: dashboard for Admin and Manager; grade audit for Admin only.
                         .requestMatchers(ApiPaths.DASHBOARD, ApiPaths.DASHBOARD + "/**").hasAnyRole(ADMIN, MANAGER)
                         .requestMatchers(ApiPaths.AUDIT, ApiPaths.AUDIT + "/**").hasRole(ADMIN)
+                        .requestMatchers(HttpMethod.GET, ApiPaths.FIREWALL + "/overview").hasAnyRole(ADMIN, MANAGER)
+                        .requestMatchers(ApiPaths.FIREWALL, ApiPaths.FIREWALL + "/**").hasRole(ADMIN)
                         // TR09 (GET /classes, /classes/{id}): every logged-in role, scoped by the
                         // service; covered by the rule below.
                         .anyRequest().authenticated());

@@ -447,5 +447,17 @@ export enum ScoreType {
 * `GET /api/v1/dashboard/summary` - Thống kê số lớp theo status, tổng đăng ký, tỷ lệ lấp đầy, tỷ lệ hoàn tất, chuyên cần TB. (Admin, Manager).
 * `GET /api/v1/dashboard/classes` - Danh sách tiến độ các lớp. (Admin, Manager).
 * `GET /api/v1/dashboard/security-alerts` - Thống kê các hành động an ninh (đăng nhập thất bại, truy cập trái phép...).
+
+#### Firewall trên candidate
+
+| Endpoint | Quyền | Kết quả |
+|---|---|---|
+| `GET /api/v1/firewall/overview` | Admin, Manager | `gateway`, `databaseReachable`, `eventCount`, `counts`. |
+| `GET /api/v1/firewall/events` | Admin | Tối đa 100 sự kiện gần nhất, gồm thời điểm, category, action, IP, mã request gateway, status HTTP, rule ID và Trace ID khi có. |
+| `GET /api/v1/firewall/rules` | Admin | Các rule được phép cấu hình theo ID. |
+| `GET /api/v1/firewall/policy` | Admin | `revision`, `deniedIps`, `disabledRules`. |
+| `PUT /api/v1/firewall/policy` | Admin và CSRF hợp lệ | Nhận cùng DTO với GET, trả revision mới. Revision không còn hiện hành trả 409. IP hoặc rule ngoài hợp đồng trả 422. |
+
+`deniedIps` gồm tối đa 50 IPv4 riêng lẻ. `disabledRules` chỉ nhận ID trong catalog. Dữ liệu request, cookie và credential nằm ngoài DTO sự kiện.
 * `GET /api/v1/audit/grade-logs` - Lịch sử chỉnh sửa điểm số sinh viên (Admin only). Query: `classId`, `from`, `to`, `page`, `size`.
 

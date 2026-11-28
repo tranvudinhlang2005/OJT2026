@@ -7,6 +7,7 @@ export const ROUTES = {
   ADMIN: {
     ROOT: '/admin',
     DASHBOARD: '/admin',
+    FIREWALL: '/admin/firewall',
     USERS: '/admin/users',
     COURSES_ROOMS: '/admin/courses-rooms',
     CLASSES: '/admin/classes',
