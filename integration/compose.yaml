@@ -1,0 +1,108 @@
+name: ojt2026_se_gateway_20261130
+
+services:
+  db:
+    image: postgres:17-alpine@sha256:526f86d93c6ea08fd3f1fe5605650cacc781b2c6013169a0ad8f42c7d3d84f32
+    environment:
+      POSTGRES_DB: ojt_lab
+      POSTGRES_USER: lab_schema
+      POSTGRES_PASSWORD: ${LAB_SCHEMA_PASSWORD:?Run start-lab.ps1}
+      LAB_APP_PASSWORD: ${LAB_APP_PASSWORD:?Run start-lab.ps1}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db-init.sh:/docker-entrypoint-initdb.d/10-lab-roles.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "lab_schema", "-d", "ojt_lab"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [data]
+
+  backend:
+    image: ojt2026-se-backend:c58b3f3
+    build:
+      context: ../BE
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/ojt_lab
+      DB_USERNAME: lab_app
+      DB_PASSWORD: ${LAB_APP_PASSWORD:?Run start-lab.ps1}
+      SPRING_FLYWAY_USER: lab_schema
+      SPRING_FLYWAY_PASSWORD: ${LAB_SCHEMA_PASSWORD:?Run start-lab.ps1}
+      JWT_SECRET: ${LAB_JWT_SECRET:?Run start-lab.ps1}
+      FRONTEND_ORIGIN: https://ojt.localhost:8465
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES: '172\.31\.246\.10'
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/auth/csrf"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+    networks: [api, data]
+
+  demo-seed:
+    image: postgres:17-alpine@sha256:526f86d93c6ea08fd3f1fe5605650cacc781b2c6013169a0ad8f42c7d3d84f32
+    environment:
+      PGPASSWORD: ${LAB_SCHEMA_PASSWORD:?Run start-lab.ps1}
+    depends_on:
+      backend:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/seed-once.sh"]
+    volumes:
+      - ./seed-once.sh:/seed-once.sh:ro
+      - ../BE/src/main/resources/db/seed/demo-seed-querytool.sql:/seed.sql:ro
+    networks: [data]
+
+  frontend:
+    image: ojt2026-se-frontend:c58b3f3
+    build:
+      context: ../FE
+    volumes:
+      - ./frontend.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [web]
+
+  gateway:
+    tmpfs:
+      - /tmp:uid=101,gid=101,mode=1777
+    build: ./gateway
+    image: ojt2026-se-gateway:20261130
+    ports:
+      - "127.0.0.1:8465:8465"
+    volumes:
+      - ./.runtime/tls-ojt:/run/ojt-tls:ro
+    depends_on:
+      demo-seed:
+        condition: service_completed_successfully
+      frontend:
+        condition: service_healthy
+    networks:
+      edge: {}
+      web: {}
+      api:
+        ipv4_address: 172.31.246.10
+    healthcheck:
+      test: ["CMD", "curl", "-fSs", "--cacert", "/run/ojt-tls/tls.crt", "--resolve", "ojt.localhost:8465:127.0.0.1", "https://ojt.localhost:8465/"]
+      interval: 15s
+      timeout: 4s
+      retries: 12
+
+networks:
+  edge: {}
+  web:
+    internal: true
+  api:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.246.0/24
+  data:
+    internal: true
+volumes:
+  db-data: {}

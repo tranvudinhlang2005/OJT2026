@@ -68,13 +68,7 @@ export const instructorService = {
   async getMyClasses(): Promise<ClassOffering[]> {
     const profile = await this.getMyProfile().catch(() => null);
     if (!profile) return [];
-    const classes = await classService.getClasses({ instructorId: profile.id });
-    const assigned = classes.filter(
-      (c) =>
-        (c.instructor && String(c.instructor.id) === String(profile.id)) ||
-        (c.instructor && c.instructor.instructorCode === profile.instructorCode)
-    );
-    return assigned;
+    return classService.getClasses({ instructorId: profile.id });
   },
 
   async getClassResults(classId: string | number): Promise<ClassResultSheet> {
