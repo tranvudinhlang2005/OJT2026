@@ -115,12 +115,14 @@ export async function fetchTeacherScheduleSessions(
         mapped.map(async (sess) => {
           const cleanCode = sess.className.split(' - ')[0].trim().toLowerCase();
           const targetClassId = classIdByCode.get(cleanCode);
-          const matched = allSessions.find(
-            (s) =>
-              (!targetClassId || String(s.classId) === String(targetClassId)) &&
-              s.sessionDate === sess.date &&
-              sess.time.startsWith(s.startTime.substring(0, 5))
-          );
+          const matched = targetClassId
+            ? allSessions.find(
+                (s) =>
+                  String(s.classId) === String(targetClassId) &&
+                  s.sessionDate === sess.date &&
+                  sess.time.startsWith(s.startTime.substring(0, 5))
+              )
+            : undefined;
           if (!matched) return sess;
           const isLocked = Boolean(matched.attendanceLocked);
           let isCompleted = isLocked;
@@ -148,6 +150,7 @@ export async function fetchTeacherScheduleSessions(
       return resolved;
     }
   } catch {
+    onAttendanceLoadWarning?.();
   }
 
   return mapped;
@@ -189,7 +192,7 @@ export function useSessionAttendance(sessionId: string | null) {
   });
 }
 
-function isAttendanceConflict(err: unknown): boolean {
+export function isAttendanceConflict(err: unknown): boolean {
   const axiosErr = err as { response?: { status?: number; data?: { code?: string } } };
   return axiosErr.response?.status === 409 || axiosErr.response?.data?.code === 'VERSION_CONFLICT';
 }

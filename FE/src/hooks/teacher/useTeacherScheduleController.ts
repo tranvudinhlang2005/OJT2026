@@ -5,7 +5,10 @@ import { attendanceService } from '@/services/attendanceService';
 import { classService } from '@/services/classService';
 import { getApiErrorMessage } from '@/services/axiosClient';
 import { useWeekNavigation, getWeekGroupKey, type WeekRange } from '@/hooks/useWeekNavigation';
-import { useTeacherScheduleQuery } from '@/hooks/queries/useTeacherQueries';
+import {
+  useTeacherScheduleQuery,
+  isAttendanceConflict,
+} from '@/hooks/queries/useTeacherQueries';
 import { toCanonicalAttendanceMark } from '@/constants/status';
 import {
   scheduleReducer,
@@ -40,11 +43,6 @@ export interface UseTeacherScheduleControllerResult {
 
 function resolveSessionIdParam(id: string): string {
   return id.startsWith('s-') ? id.replace('s-', '') : id;
-}
-
-function isVersionConflictError(err: unknown): boolean {
-  const axiosErr = err as { response?: { status?: number; data?: { code?: string } } };
-  return axiosErr.response?.status === 409 || axiosErr.response?.data?.code === 'VERSION_CONFLICT';
 }
 
 export function useTeacherScheduleController(): UseTeacherScheduleControllerResult {
@@ -337,12 +335,17 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
         `Đã lưu dữ liệu điểm danh thành công! (${presentCount} có mặt, ${lateCount} muộn, ${absentCount} vắng)`
       );
     } catch (err: unknown) {
-      if (isVersionConflictError(err)) {
+      if (isAttendanceConflict(err)) {
         const handled = await syncLatestSheetOnConflict(
           sessionIdParam,
           'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang để cập nhật dữ liệu mới nhất.'
         );
-        if (handled) return;
+        if (!handled) {
+          toast.warning(
+            'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang để cập nhật dữ liệu mới nhất.'
+          );
+        }
+        return;
       }
       toast.error(getApiErrorMessage(err, 'Có lỗi khi lưu dữ liệu điểm danh về hệ thống.'));
     } finally {
@@ -396,12 +399,17 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
       toast.success('Đã lưu và khóa điểm danh buổi học thành công!');
       closeAttendance();
     } catch (err: unknown) {
-      if (isVersionConflictError(err)) {
+      if (isAttendanceConflict(err)) {
         const handled = await syncLatestSheetOnConflict(
           sessionIdParam,
           'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang trước khi khóa.'
         );
-        if (handled) return;
+        if (!handled) {
+          toast.warning(
+            'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang trước khi khóa.'
+          );
+        }
+        return;
       }
       toast.error(getApiErrorMessage(err, 'Có lỗi khi khóa điểm danh buổi học.'));
     } finally {

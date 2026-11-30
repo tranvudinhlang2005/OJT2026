@@ -209,18 +209,19 @@ test.describe('Classes & Sessions Management Suite', () => {
     });
 
     await page.goto('/teacher/schedule');
-    await expect(page.getByText('SE101.O21').first()).toBeVisible();
+    const targetCard = page.locator('div.rounded-xl', { hasText: 'INT3110.O21' }).first();
+    await expect(targetCard).toBeVisible();
 
-    const attendanceBtn = page.getByRole('button', { name: 'Điểm danh ca này' }).first();
-    await attendanceBtn.click();
+    await targetCard.getByRole('button', { name: 'Điểm danh ca này' }).click();
     await page.getByRole('button', { name: 'Lưu điểm danh buổi học' }).click();
 
-    await expect(page.getByText('Đã điểm danh').first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Xem / Sửa điểm danh' }).first()).toBeVisible();
+    await expect(targetCard.getByText('Đã điểm danh')).toBeVisible();
+    await expect(targetCard.getByRole('button', { name: 'Xem / Sửa điểm danh' })).toBeVisible();
 
     await page.reload();
-    await expect(page.getByText('Đã điểm danh').first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Xem / Sửa điểm danh' }).first()).toBeVisible();
+    const reloadedCard = page.locator('div.rounded-xl', { hasText: 'INT3110.O21' }).first();
+    await expect(reloadedCard.getByText('Đã điểm danh')).toBeVisible();
+    await expect(reloadedCard.getByRole('button', { name: 'Xem / Sửa điểm danh' })).toBeVisible();
   });
 
   test('Giảng viên xem buổi học đã khóa điểm danh và thoát modal thì lịch hiển thị Đã điểm danh', async ({ page }) => {
