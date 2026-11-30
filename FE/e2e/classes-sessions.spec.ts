@@ -239,7 +239,7 @@ test.describe('Classes & Sessions Management Suite', () => {
           startTime: '08:00:00',
           endTime: '11:30:00',
           attendanceLocked: true,
-          lockedAt: '2026-03-01T11:30:00Z',
+          lockedAt: createVietnamIsoString(2026, 3, 1, 11, 30),
           version: 1,
           items: [
             {
@@ -260,11 +260,37 @@ test.describe('Classes & Sessions Management Suite', () => {
     const attendanceBtn = page.getByRole('button', { name: /Điểm danh ca này|Xem \/ Sửa điểm danh/ }).last();
     await attendanceBtn.click();
 
-    await expect(page.getByText('Đã khóa điểm danh')).toBeVisible();
+    await expect(page.getByText('Đã khóa điểm danh lúc 01/03/2026 11:30')).toBeVisible();
     await page.getByRole('button', { name: 'Đóng' }).click();
 
     await expect(page.getByText('Đã khóa điểm danh')).not.toBeVisible();
     await expect(page.getByRole('button', { name: 'Xem / Sửa điểm danh' }).last()).toBeVisible();
+  });
+
+  test('Giảng viên gặp 409 VERSION_CONFLICT khi lưu điểm danh được nhắc tải lại trang', async ({ page }) => {
+    await injectSession(page, INSTRUCTOR_USER);
+    await setupDefaultMocks(page, INSTRUCTOR_USER);
+
+    await page.route('**/api/v1/sessions/**/attendance', async (route) => {
+      if (route.request().method() === 'PUT') {
+        await route.fulfill({
+          status: 409,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            code: 'VERSION_CONFLICT',
+            message: 'Version conflict',
+          }),
+        });
+        return;
+      }
+      await route.fallback();
+    });
+
+    await page.goto('/teacher/schedule');
+    await page.getByRole('button', { name: 'Điểm danh ca này' }).first().click();
+    await page.getByRole('button', { name: 'Lưu điểm danh buổi học' }).click();
+
+    await expect(page.getByText(/tải lại trang/i)).toBeVisible();
   });
 
   test('Quản trị viên mở khóa điểm danh buổi học kèm lý do (POST /sessions/{id}/unlock)', async ({ page }) => {

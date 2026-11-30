@@ -1,4 +1,5 @@
 import { Check, CheckCircle2, Lock, X } from 'lucide-react';
+import { formatDateTime } from '@/utils/dateFormat';
 import type {
   TeachingSession,
   AttendanceStatus,
@@ -48,7 +49,9 @@ export function ScheduleAttendanceModal({
               {isLocked && (
                 <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200">
                   <Lock className="h-3 w-3" />
-                  Đã khóa điểm danh
+                  {selectedSession.lockedAt
+                    ? `Đã khóa điểm danh lúc ${formatDateTime(selectedSession.lockedAt)}`
+                    : 'Đã khóa điểm danh'}
                 </span>
               )}
             </div>

@@ -189,6 +189,11 @@ export function useSessionAttendance(sessionId: string | null) {
   });
 }
 
+function isAttendanceConflict(err: unknown): boolean {
+  const axiosErr = err as { response?: { status?: number; data?: { code?: string } } };
+  return axiosErr.response?.status === 409 || axiosErr.response?.data?.code === 'VERSION_CONFLICT';
+}
+
 export function useAttendanceMutations(classId: string | null, sessionId: string | null) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -213,8 +218,12 @@ export function useAttendanceMutations(classId: string | null, sessionId: string
       }
       queryClient.invalidateQueries({ queryKey: ['teacher', 'schedule'] });
     },
-    onError: () => {
-      toast.error('Không thể lưu bảng điểm danh.');
+    onError: (err) => {
+      if (isAttendanceConflict(err)) {
+        toast.warning('Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang để cập nhật dữ liệu mới nhất.');
+        return;
+      }
+      toast.error(getApiErrorMessage(err, 'Không thể lưu bảng điểm danh.'));
     },
   });
 
@@ -235,8 +244,12 @@ export function useAttendanceMutations(classId: string | null, sessionId: string
       }
       queryClient.invalidateQueries({ queryKey: ['teacher', 'schedule'] });
     },
-    onError: () => {
-      toast.error('Không thể khóa điểm danh buổi học.');
+    onError: (err) => {
+      if (isAttendanceConflict(err)) {
+        toast.warning('Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang trước khi khóa.');
+        return;
+      }
+      toast.error(getApiErrorMessage(err, 'Không thể khóa điểm danh buổi học.'));
     },
   });
 

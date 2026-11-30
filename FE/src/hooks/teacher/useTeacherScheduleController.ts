@@ -181,6 +181,7 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
                 ...session,
                 id: activeSessionId,
                 attendanceLocked: true,
+                lockedAt: sheet.lockedAt ?? session.lockedAt ?? null,
                 attendanceStatus: 'completed',
               },
             });
@@ -192,6 +193,7 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
                   ...session,
                   id: activeSessionId,
                   attendanceLocked: true,
+                  lockedAt: sheet.lockedAt ?? session.lockedAt ?? null,
                   attendanceStatus: 'completed',
                 },
               },
@@ -338,7 +340,7 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
       if (isVersionConflictError(err)) {
         const handled = await syncLatestSheetOnConflict(
           sessionIdParam,
-          'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Hệ thống đã đồng bộ lại dữ liệu mới nhất, vui lòng kiểm tra và lưu lại.'
+          'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang để cập nhật dữ liệu mới nhất.'
         );
         if (handled) return;
       }
@@ -397,7 +399,7 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
       if (isVersionConflictError(err)) {
         const handled = await syncLatestSheetOnConflict(
           sessionIdParam,
-          'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Hệ thống đã đồng bộ lại dữ liệu mới nhất, vui lòng kiểm tra trước khi khóa.'
+          'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang trước khi khóa.'
         );
         if (handled) return;
       }
