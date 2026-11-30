@@ -211,6 +211,7 @@ export function useAttendanceMutations(classId: string | null, sessionId: string
           queryKey: queryKeys.teacher.sessionAttendance(sessionId),
         });
       }
+      queryClient.invalidateQueries({ queryKey: ['teacher', 'schedule'] });
     },
     onError: () => {
       toast.error('Không thể lưu bảng điểm danh.');
@@ -232,6 +233,7 @@ export function useAttendanceMutations(classId: string | null, sessionId: string
       if (classId) {
         queryClient.invalidateQueries({ queryKey: queryKeys.classes.sessions(classId) });
       }
+      queryClient.invalidateQueries({ queryKey: ['teacher', 'schedule'] });
     },
     onError: () => {
       toast.error('Không thể khóa điểm danh buổi học.');

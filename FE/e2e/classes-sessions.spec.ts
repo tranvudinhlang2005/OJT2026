@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { setupDefaultMocks, injectSession, ADMIN_USER, INSTRUCTOR_USER } from './helpers/mockApi';
+import {
+  setupDefaultMocks,
+  injectSession,
+  createVietnamIsoString,
+  ADMIN_USER,
+  INSTRUCTOR_USER,
+} from './helpers/mockApi';
 
 test.describe('Classes & Sessions Management Suite', () => {
   test.beforeEach(async ({ page }) => {
@@ -163,6 +169,58 @@ test.describe('Classes & Sessions Management Suite', () => {
     await expect(page.getByText(/Điểm danh: SE101.O21/i)).not.toBeVisible();
     await expect(page.getByRole('button', { name: 'Xem / Sửa điểm danh' }).first()).toBeVisible();
     await expect(page.getByText('Đã điểm danh').first()).toBeVisible();
+  });
+
+  test('Giảng viên lưu điểm danh buổi học và tải lại trang vẫn giữ trạng thái Đã điểm danh', async ({ page }) => {
+    await injectSession(page, INSTRUCTOR_USER);
+    await setupDefaultMocks(page, INSTRUCTOR_USER);
+
+    let saved = false;
+    await page.route('**/api/v1/sessions/**/attendance', async (route) => {
+      if (route.request().method() === 'PUT') {
+        saved = true;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          sessionId: 201,
+          classId: 101,
+          classCode: 'INT3110.O21',
+          sessionDate: '2026-03-01',
+          startTime: '08:00:00',
+          endTime: '11:30:00',
+          attendanceLocked: false,
+          version: saved ? 1 : 0,
+          unlockReason: null,
+          items: [
+            {
+              studentId: 3,
+              studentCode: 'SV2026001',
+              fullName: 'Trần Văn Sinh',
+              enrollmentStatus: 'ENROLLED',
+              status: saved ? 'PRESENT' : null,
+              remarks: null,
+              markedAt: saved ? createVietnamIsoString(2026, 3, 1, 9, 0) : null,
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.goto('/teacher/schedule');
+    await expect(page.getByText('SE101.O21').first()).toBeVisible();
+
+    const attendanceBtn = page.getByRole('button', { name: 'Điểm danh ca này' }).first();
+    await attendanceBtn.click();
+    await page.getByRole('button', { name: 'Lưu điểm danh buổi học' }).click();
+
+    await expect(page.getByText('Đã điểm danh').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Xem / Sửa điểm danh' }).first()).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByText('Đã điểm danh').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Xem / Sửa điểm danh' }).first()).toBeVisible();
   });
 
   test('Giảng viên xem buổi học đã khóa điểm danh và thoát modal thì lịch hiển thị Đã điểm danh', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { useReducer, useState, useEffect, useMemo, useCallback, type Dispatch, type SetStateAction } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/contexts/ToastContext';
 import { attendanceService } from '@/services/attendanceService';
 import { classService } from '@/services/classService';
@@ -48,6 +49,7 @@ function isVersionConflictError(err: unknown): boolean {
 
 export function useTeacherScheduleController(): UseTeacherScheduleControllerResult {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [isSaving, setIsSaving] = useState(false);
   const [sessionVersion, setSessionVersion] = useState<number>(0);
   const [state, dispatch] = useReducer(scheduleReducer, initialScheduleState);
@@ -320,6 +322,15 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
         type: 'SAVE_ATTENDANCE',
         payload: { sessionId: selectedSession.id, attendanceLocked: false },
       });
+      queryClient.setQueriesData<TeachingSession[]>(
+        { queryKey: ['teacher', 'schedule'] },
+        (cached) =>
+          cached?.map((s) =>
+            s.id === selectedSession.id
+              ? { ...s, attendanceStatus: 'completed', attendanceLocked: false }
+              : s
+          )
+      );
       toast.success(
         `Đã lưu dữ liệu điểm danh thành công! (${presentCount} có mặt, ${lateCount} muộn, ${absentCount} vắng)`
       );
@@ -342,6 +353,7 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
     validateStudentsForSubmission,
     buildPayloadItems,
     syncLatestSheetOnConflict,
+    queryClient,
     toast,
   ]);
 
@@ -370,6 +382,15 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
         type: 'SAVE_ATTENDANCE',
         payload: { sessionId: selectedSession.id, attendanceLocked: true },
       });
+      queryClient.setQueriesData<TeachingSession[]>(
+        { queryKey: ['teacher', 'schedule'] },
+        (cached) =>
+          cached?.map((s) =>
+            s.id === selectedSession.id
+              ? { ...s, attendanceStatus: 'completed', attendanceLocked: true }
+              : s
+          )
+      );
       toast.success('Đã lưu và khóa điểm danh buổi học thành công!');
       closeAttendance();
     } catch (err: unknown) {
@@ -391,6 +412,7 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
     buildPayloadItems,
     syncLatestSheetOnConflict,
     closeAttendance,
+    queryClient,
     toast,
   ]);
 
