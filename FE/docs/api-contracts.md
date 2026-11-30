@@ -372,7 +372,7 @@ export enum ScoreType {
 
 * **Xem bảng điểm danh buổi học:**
   * `GET /api/v1/sessions/{sessionId}/attendance` (Admin & Giảng viên lớp).
-  * Trả về danh sách học viên, trạng thái điểm danh và cờ `attendanceLocked`, `version`.
+  * Trả về danh sách học viên, trạng thái điểm danh (kèm `markedAt` khi buổi học đã được lưu điểm danh) và cờ `attendanceLocked`, `version`.
 * **Cập nhật điểm danh:**
   * `PUT /api/v1/sessions/{sessionId}/attendance` (Giảng viên).
   * Payload (`UpdateAttendanceRequest`):

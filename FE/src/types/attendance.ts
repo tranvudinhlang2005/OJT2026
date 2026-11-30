@@ -7,6 +7,7 @@ export interface AttendanceStudentItem {
   enrollmentStatus: string;
   status: AttendanceMark | null;
   remarks?: string;
+  markedAt?: string | null;
 }
 
 export interface AttendanceSheet {

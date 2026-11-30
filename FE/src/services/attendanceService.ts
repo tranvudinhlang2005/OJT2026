@@ -21,6 +21,7 @@ interface BackendAttendanceSheetResponse {
     enrollmentStatus: string;
     status: AttendanceMark | null;
     remarks?: string;
+    markedAt?: string | null;
   }>;
 }
 
@@ -43,8 +44,13 @@ function mapBackendAttendanceSheet(data: BackendAttendanceSheetResponse): Attend
       enrollmentStatus: it.enrollmentStatus,
       status: it.status,
       remarks: it.remarks,
+      markedAt: it.markedAt ?? null,
     })),
   };
+}
+
+export function hasSavedAttendanceMarks(sheet: AttendanceSheet): boolean {
+  return Boolean(sheet.attendanceLocked || sheet.items.some((it) => Boolean(it.markedAt)));
 }
 
 export const attendanceService = {

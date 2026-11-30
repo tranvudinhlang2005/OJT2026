@@ -2,7 +2,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { instructorService } from '@/services/instructorService';
 import { classService } from '@/services/classService';
 import { scheduleService } from '@/services/scheduleService';
-import { attendanceService, type AttendanceMark } from '@/services/attendanceService';
+import {
+  attendanceService,
+  hasSavedAttendanceMarks,
+  type AttendanceMark,
+} from '@/services/attendanceService';
 import { getApiErrorMessage } from '@/services/axiosClient';
 import { queryKeys } from '@/queries/queryKeys';
 import { useToast } from '@/contexts/ToastContext';
@@ -61,6 +65,94 @@ export function useClassSessions(classId: string | null) {
   });
 }
 
+export async function fetchTeacherScheduleSessions(
+  from?: string,
+  to?: string,
+  onAttendanceLoadWarning?: () => void
+): Promise<TeachingSession[]> {
+  const items = await scheduleService.getMySchedule(from, to);
+  const mapped: TeachingSession[] = items.map((it, idx) => ({
+    id: it.id || String(idx + 1),
+    className: it.classCode,
+    subject: it.courseName,
+    room: it.roomCode,
+    date: it.sessionDate,
+    time: `${it.startTime} - ${it.endTime}`,
+    sessionIndex: idx + 1,
+    totalSessions: items.length,
+    attendanceStatus: it.attendanceLocked ? 'completed' : 'in_progress',
+    topic: it.topic,
+    attendanceLocked: Boolean(it.attendanceLocked),
+  }));
+
+  try {
+    const classCodes = Array.from(
+      new Set(items.map((it) => it.classCode.split(' - ')[0].trim()))
+    );
+    const classEntries = await Promise.all(
+      classCodes.map(async (code) => {
+        const classes = await classService.getClasses({ keyword: code });
+        const found = classes.find((c) => c.classCode.toLowerCase() === code.toLowerCase());
+        return found ? ([code.toLowerCase(), found] as const) : null;
+      })
+    );
+    const classIdByCode = new Map<string, string>();
+    const uniqueClassIds = new Set<string>();
+    for (const entry of classEntries) {
+      if (entry) {
+        classIdByCode.set(entry[0], entry[1].id);
+        uniqueClassIds.add(entry[1].id);
+      }
+    }
+
+    const allSessions = (
+      await Promise.all(Array.from(uniqueClassIds).map((id) => classService.getSessions(id)))
+    ).flat();
+
+    if (allSessions.length > 0) {
+      let hadAttendanceLoadError = false;
+      const resolved = await Promise.all(
+        mapped.map(async (sess) => {
+          const cleanCode = sess.className.split(' - ')[0].trim().toLowerCase();
+          const targetClassId = classIdByCode.get(cleanCode);
+          const matched = allSessions.find(
+            (s) =>
+              (!targetClassId || String(s.classId) === String(targetClassId)) &&
+              s.sessionDate === sess.date &&
+              sess.time.startsWith(s.startTime.substring(0, 5))
+          );
+          if (!matched) return sess;
+          const isLocked = Boolean(matched.attendanceLocked);
+          let isCompleted = isLocked;
+          if (!isLocked) {
+            try {
+              const sheet = await attendanceService.getAttendance(matched.id);
+              isCompleted = hasSavedAttendanceMarks(sheet);
+            } catch {
+              hadAttendanceLoadError = true;
+            }
+          }
+          return {
+            ...sess,
+            id: matched.id,
+            attendanceLocked: isLocked,
+            attendanceStatus: (isCompleted ? 'completed' : 'in_progress') as
+              | 'completed'
+              | 'in_progress',
+          };
+        })
+      );
+      if (hadAttendanceLoadError) {
+        onAttendanceLoadWarning?.();
+      }
+      return resolved;
+    }
+  } catch {
+  }
+
+  return mapped;
+}
+
 export function useTeacherScheduleQuery(from?: string, to?: string) {
   const { toast } = useToast();
 
@@ -68,62 +160,9 @@ export function useTeacherScheduleQuery(from?: string, to?: string) {
     queryKey: queryKeys.teacher.schedule(from, to),
     queryFn: async (): Promise<TeachingSession[]> => {
       try {
-        const items = await scheduleService.getMySchedule(from, to);
-        const mapped: TeachingSession[] = items.map((it, idx) => ({
-          id: it.id || String(idx + 1),
-          className: it.classCode,
-          subject: it.courseName,
-          room: it.roomCode,
-          date: it.sessionDate,
-          time: `${it.startTime} - ${it.endTime}`,
-          sessionIndex: idx + 1,
-          totalSessions: items.length,
-          attendanceStatus: it.attendanceLocked ? 'completed' : 'in_progress',
-          topic: it.topic,
-          attendanceLocked: Boolean(it.attendanceLocked),
-        }));
-
-        try {
-          const classCodes = Array.from(
-            new Set(items.map((it) => it.classCode.split(' - ')[0].trim()))
-          );
-          const classPromises = classCodes.map((code) =>
-            classService
-              .getClasses({ keyword: code })
-              .then((classes) =>
-                classes.find((c) => c.classCode.toLowerCase() === code.toLowerCase())
-              )
-          );
-          const classes = (await Promise.all(classPromises)).filter(Boolean);
-          const sessionsPromises = classes.map((c) =>
-            c ? classService.getSessions(c.id) : []
-          );
-          const allSessions = (await Promise.all(sessionsPromises)).flat();
-
-          if (allSessions.length > 0) {
-            return mapped.map((sess) => {
-              const matched = allSessions.find(
-                (s) =>
-                  s.sessionDate === sess.date &&
-                  sess.time.startsWith(s.startTime.substring(0, 5))
-              );
-              if (matched) {
-                return {
-                  ...sess,
-                  id: matched.id,
-                  attendanceLocked: Boolean(matched.attendanceLocked),
-                  attendanceStatus: (matched.attendanceLocked ? 'completed' : 'in_progress') as
-                    | 'completed'
-                    | 'in_progress',
-                };
-              }
-              return sess;
-            });
-          }
-        } catch {
-        }
-
-        return mapped;
+        return await fetchTeacherScheduleSessions(from, to, () => {
+          toast.warning('Không thể kiểm tra đầy đủ trạng thái điểm danh của một số buổi học.');
+        });
       } catch (err) {
         toast.error('Không thể tải lịch giảng dạy từ hệ thống.');
         throw err;
