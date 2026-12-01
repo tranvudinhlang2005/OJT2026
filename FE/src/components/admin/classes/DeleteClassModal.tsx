@@ -1,6 +1,9 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
-import { X, Trash2, AlertTriangle, ShieldAlert, Loader2 } from 'lucide-react';
+import { useEffect } from 'react';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 import type { ClassOffering } from '../../../types/classOffering';
+import { Modal, FormErrorBanner } from '../../ui/Modal';
+import { Button } from '../../ui/Button';
+import { useFormSubmit } from '../../../hooks/useFormSubmit';
 
 interface DeleteClassModalProps {
   isOpen: boolean;
@@ -15,82 +18,59 @@ export function DeleteClassModal({
   onClose,
   onSubmit,
 }: DeleteClassModalProps) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const submittingRef = useRef(false);
-
-  const resetForm = useCallback(() => {
-    setError(null);
-    setIsSubmitting(false);
-    submittingRef.current = false;
-  }, []);
-
-  const handleClose = () => {
-    resetForm();
-    onClose();
-  };
+  const { isSubmitting, error, reset: resetSubmit, submit } = useFormSubmit();
 
   useEffect(() => {
     if (!isOpen || !classOffering) {
-      resetForm();
+      resetSubmit();
     }
-  }, [isOpen, classOffering, resetForm]);
+  }, [isOpen, classOffering, resetSubmit]);
+
+  const handleClose = () => {
+    resetSubmit();
+    onClose();
+  };
 
   if (!isOpen || !classOffering) return null;
 
   const handleDelete = async () => {
-    if (isSubmitting || submittingRef.current) return;
-    setError(null);
-    try {
-      submittingRef.current = true;
-      setIsSubmitting(true);
-      await onSubmit(classOffering.id);
-      resetForm();
-      onClose();
-    } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
-      setError(axiosErr.response?.data?.message || (err instanceof Error ? err.message : 'Lỗi khi xóa lớp'));
-    } finally {
-      submittingRef.current = false;
-      setIsSubmitting(false);
+    const outcome = await submit(() => onSubmit(classOffering.id), 'Lỗi khi xóa lớp');
+    if (outcome.ok) {
+      handleClose();
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-      <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <div className="p-2 bg-rose-50 text-rose-600 rounded-lg">
-              <Trash2 className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">Xóa lớp học bản nháp</h2>
-              <p className="text-xs text-slate-500">Mã lớp: {classOffering.classCode}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            disabled={isSubmitting}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <X className="h-5 w-5" />
-          </button>
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      disableClose={isSubmitting}
+      maxWidth="md"
+      icon={
+        <div className="p-2 bg-rose-50 text-rose-600 rounded-lg">
+          <Trash2 className="h-5 w-5" />
         </div>
+      }
+      title={<h2 className="text-base font-bold text-slate-900">Xóa lớp học bản nháp</h2>}
+      description={`Mã lớp: ${classOffering.classCode}`}
+      footer={
+        <>
+          <Button type="button" variant="outline" size="sm" onClick={handleClose} disabled={isSubmitting}>
+            Hủy bỏ
+          </Button>
+          <Button type="button" variant="danger" size="sm" onClick={handleDelete} isLoading={isSubmitting}>
+            {isSubmitting ? 'Đang xóa...' : 'Xác nhận xóa vĩnh viễn'}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <FormErrorBanner error={error} />
 
-        {error && (
-          <div className="mt-3 flex items-center gap-2 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700 border border-rose-200">
-            <ShieldAlert className="h-4 w-4 shrink-0 text-rose-600" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <div className="mt-4 text-sm text-slate-600 space-y-2">
+        <div className="text-sm text-slate-600 space-y-2">
           <p>
             Bạn có chắc chắn muốn xóa vĩnh viễn lớp học phần{' '}
-            <strong className="text-slate-900">{classOffering.classCode}</strong> (
-            {classOffering.course.name})?
+            <strong className="text-slate-900">{classOffering.classCode}</strong> ({classOffering.course.name})?
           </p>
           <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800 border border-amber-200/80">
             <div className="flex items-start gap-2">
@@ -104,33 +84,7 @@ export function DeleteClassModal({
             </div>
           </div>
         </div>
-
-        <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-          <button
-            type="button"
-            onClick={handleClose}
-            disabled={isSubmitting}
-            className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            Hủy bỏ
-          </button>
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={isSubmitting}
-            className="flex items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-rose-700 shadow-xs transition disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Đang xóa...</span>
-              </>
-            ) : (
-              <span>Xác nhận xóa vĩnh viễn</span>
-            )}
-          </button>
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 }

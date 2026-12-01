@@ -4,8 +4,7 @@ import { queryKeys } from '@/queries/queryKeys';
 import { ClassStatsCards } from '@/components/admin/classes/ClassStatsCards';
 import { ClassFilters } from '@/components/admin/classes/ClassFilters';
 import { ClassTable } from '@/components/admin/classes/ClassTable';
-import { CreateClassModal } from '@/components/admin/classes/CreateClassModal';
-import { EditClassModal } from '@/components/admin/classes/EditClassModal';
+import { ClassFormModal } from '@/components/admin/classes/ClassFormModal';
 import { AssignInstructorModal } from '@/components/admin/classes/AssignInstructorModal';
 import { ClassDetailModal } from '@/components/admin/classes/ClassDetailModal';
 import { CancelClassModal } from '@/components/admin/classes/CancelClassModal';
@@ -171,19 +170,17 @@ export default function ClassesPage() {
         onDelete={(cls) => deleteModal.open(cls)}
       />
 
-      <CreateClassModal
-        isOpen={createModal.isOpen}
+      <ClassFormModal
+        isOpen={createModal.isOpen || editModal.isOpen}
+        classOffering={editModal.data}
         courses={courses}
         instructors={instructors}
-        onClose={createModal.close}
-        onSubmit={handleCreateClass}
-      />
-
-      <EditClassModal
-        isOpen={editModal.isOpen}
-        classOffering={editModal.data}
-        onClose={editModal.close}
-        onSubmit={handleUpdateClass}
+        onClose={() => {
+          createModal.close();
+          editModal.close();
+        }}
+        onCreate={handleCreateClass}
+        onUpdate={handleUpdateClass}
       />
 
       <ChangeCapacityModal

@@ -1,18 +1,19 @@
-import { useState } from 'react';
 import {
-  X,
-  CheckCircle,
   AlertCircle,
-  Clock,
   AlertTriangle,
-  UserCheck,
-  ShieldCheck,
+  CheckCircle,
+  Clock,
   Lock,
   RotateCcw,
+  ShieldCheck,
+  UserCheck,
 } from 'lucide-react';
 import type { ClassResultDetail } from '../../../types/approval';
 import { formatDateTime } from '../../../utils/dateFormat';
 import { getGradingStatusLabel } from '../../../constants/status';
+import { Modal, FormErrorBanner } from '../../ui/Modal';
+import { Button } from '../../ui/Button';
+import { useFormSubmit } from '../../../hooks/useFormSubmit';
 
 interface ApprovalDetailModalProps {
   isOpen: boolean;
@@ -31,8 +32,7 @@ export function ApprovalDetailModal({
   onOpenReturnModal,
   onOpenCompleteModal,
 }: ApprovalDetailModalProps) {
-  const [isConfirming, setIsConfirming] = useState(false);
-  const [confirmError, setConfirmError] = useState<string | null>(null);
+  const { isSubmitting: isConfirming, error: confirmError, submit } = useFormSubmit();
 
   if (!isOpen || !resultDetail) return null;
 
@@ -40,9 +40,7 @@ export function ApprovalDetailModal({
   const totalStudents = items.length;
   const passedStudents = items.filter((i) => i.finalStatus === 'PASSED').length;
   const failedStudents = items.filter((i) => i.finalStatus === 'FAILED').length;
-  const hasIncompleteGrades = items.some(
-    (i) => i.midtermScore === null || i.finalScore === null
-  );
+  const hasIncompleteGrades = items.some((i) => i.midtermScore === null || i.finalScore === null);
 
   const canConfirm =
     resultDetail.gradingStatus === 'SUBMITTED' &&
@@ -51,268 +49,74 @@ export function ApprovalDetailModal({
     !hasIncompleteGrades;
 
   const handleConfirm = async () => {
-    try {
-      setIsConfirming(true);
-      setConfirmError(null);
-      await onConfirm();
-    } catch (err: unknown) {
-      setConfirmError(err instanceof Error ? err.message : 'Có lỗi xảy ra khi phê duyệt');
-    } finally {
-      setIsConfirming(false);
-    }
+    await submit(onConfirm, 'Có lỗi xảy ra khi phê duyệt');
   };
 
-  const getStatusBadge = () => {
-    const label = getGradingStatusLabel(resultDetail.gradingStatus);
-    const variant =
-      resultDetail.gradingStatus === 'CONFIRMED'
-        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-        : resultDetail.gradingStatus === 'SUBMITTED'
+  const statusVariant =
+    resultDetail.gradingStatus === 'CONFIRMED'
+      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      : resultDetail.gradingStatus === 'SUBMITTED'
         ? 'bg-amber-50 text-amber-700 border-amber-200'
         : 'bg-rose-50 text-rose-700 border-rose-200';
 
-    return (
-      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border ${variant}`}>
-        {resultDetail.gradingStatus === 'CONFIRMED' ? (
-          <CheckCircle className="h-3.5 w-3.5" />
-        ) : (
-          <Clock className="h-3.5 w-3.5" />
-        )}
-        {label}
-      </span>
-    );
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-      <div className="flex h-full max-h-[92vh] w-full max-w-5xl flex-col rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-slate-200 px-6 py-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="rounded-md bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
-                {resultDetail.classCode}
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      disableClose={isConfirming}
+      maxWidth="5xl"
+      headerClassName="border-b border-slate-200 px-6 py-4"
+      bodyClassName="flex-1 overflow-y-auto p-6 space-y-5"
+      title={
+        <div>
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <span className="rounded-md bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
+              {resultDetail.classCode}
+            </span>
+            <span className="text-xs font-medium text-slate-500">{resultDetail.courseCode}</span>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border ${statusVariant}`}
+            >
+              {resultDetail.gradingStatus === 'CONFIRMED' ? (
+                <CheckCircle className="h-3.5 w-3.5" />
+              ) : (
+                <Clock className="h-3.5 w-3.5" />
+              )}
+              {getGradingStatusLabel(resultDetail.gradingStatus)}
+            </span>
+            {resultDetail.classStatus === 'CLOSED' && (
+              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                Lớp đã đóng
               </span>
-              <span className="text-xs font-medium text-slate-500">
-                {resultDetail.courseCode}
-              </span>
-              {getStatusBadge()}
-              {resultDetail.classStatus === 'CLOSED' && (
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
-                  Lớp đã đóng
-                </span>
-              )}
-            </div>
-            <h2 className="text-lg font-bold text-slate-900">
-              Bảng điểm: {resultDetail.courseName}
-            </h2>
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-              <span><strong>Giảng viên:</strong> {resultDetail.instructorName}</span>
-              <span><strong>Học kỳ:</strong> {resultDetail.semester}</span>
-              {resultDetail.submittedAt && (
-                <span>
-                  <strong>Ngày nộp:</strong> {formatDateTime(resultDetail.submittedAt)}
-                  {resultDetail.submittedBy ? ` (${resultDetail.submittedBy})` : ''}
-                </span>
-              )}
-              {resultDetail.confirmedAt && (
-                <span className="text-emerald-700 font-medium">
-                  <strong>Ngày duyệt:</strong> {formatDateTime(resultDetail.confirmedAt)}
-                  {resultDetail.confirmedBy ? ` (${resultDetail.confirmedBy})` : ''}
-                </span>
-              )}
-            </div>
+            )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <h2 className="text-lg font-bold text-slate-900">Bảng điểm: {resultDetail.courseName}</h2>
         </div>
-
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
-          {resultDetail.returnReason && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-rose-800">
-                    Lý do đã yêu cầu giảng viên chỉnh sửa
-                  </h4>
-                  <p className="mt-1 text-xs text-rose-700 leading-relaxed">
-                    {resultDetail.returnReason}
-                  </p>
-                </div>
-              </div>
-            </div>
+      }
+      description={
+        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+          <span>
+            <strong>Giảng viên:</strong> {resultDetail.instructorName}
+          </span>
+          <span>
+            <strong>Học kỳ:</strong> {resultDetail.semester}
+          </span>
+          {resultDetail.submittedAt && (
+            <span>
+              <strong>Ngày nộp:</strong> {formatDateTime(resultDetail.submittedAt)}
+              {resultDetail.submittedBy ? ` (${resultDetail.submittedBy})` : ''}
+            </span>
           )}
-
-          {resultDetail.unlockedSessionsCount > 0 && (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-xs font-bold text-amber-900">
-                      Chưa đủ điều kiện phê duyệt
-                    </h4>
-                    <p className="mt-1 text-xs text-amber-800">
-                      Còn <strong>{resultDetail.unlockedSessionsCount}</strong> buổi học chưa chốt điểm danh. Cần giảng viên phụ trách chốt toàn bộ điểm danh để tính tỷ lệ chuyên cần chính xác trước khi duyệt điểm.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                Trọng số giữa kỳ
-              </span>
-              <p className="mt-1 text-base font-bold text-slate-900">
-                {Math.round(resultDetail.midtermWeight * 100)}%
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                Trọng số cuối kỳ
-              </span>
-              <p className="mt-1 text-base font-bold text-slate-900">
-                {Math.round(resultDetail.finalWeight * 100)}%
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                Điểm qua môn tối thiểu
-              </span>
-              <p className="mt-1 text-base font-bold text-indigo-700">
-                ≥ {resultDetail.passScore.toFixed(1)} / 10
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                Chuyên cần tối thiểu
-              </span>
-              <p className="mt-1 text-base font-bold text-indigo-700">
-                ≥ {resultDetail.minAttendancePct}%
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="flex items-center gap-2">
-              <UserCheck className="h-5 w-5 text-indigo-600" />
-              <span className="text-xs font-bold text-slate-800">
-                Sĩ số lớp: {totalStudents} sinh viên
-              </span>
-            </div>
-            <div className="flex items-center gap-6 text-xs">
-              <span className="flex items-center gap-1.5 font-semibold text-emerald-700">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-                Đạt: {passedStudents} ({totalStudents > 0 ? Math.round((passedStudents / totalStudents) * 100) : 0}%)
-              </span>
-              <span className="flex items-center gap-1.5 font-semibold text-rose-700">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500"></span>
-                Không đạt: {failedStudents} ({totalStudents > 0 ? Math.round((failedStudents / totalStudents) * 100) : 0}%)
-              </span>
-            </div>
-          </div>
-
-          <div className="overflow-hidden rounded-xl border border-slate-200">
-            <div className="max-h-96 overflow-y-auto overflow-x-auto">
-              <table className="w-full min-w-[700px] text-left text-xs">
-                <thead className="sticky top-0 bg-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
-                  <tr>
-                    <th className="px-4 py-3">STT</th>
-                    <th className="px-4 py-3">Mã SV</th>
-                    <th className="px-4 py-3">Họ và tên</th>
-                    <th className="px-4 py-3 text-center">Giữa kỳ</th>
-                    <th className="px-4 py-3 text-center">Cuối kỳ</th>
-                    <th className="px-4 py-3 text-center">Tổng kết</th>
-                    <th className="px-4 py-3 text-center">Chuyên cần</th>
-                    <th className="px-4 py-3 text-center">Kết quả</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 bg-white">
-                  {items.map((item, idx) => {
-                    const isPassed = item.finalStatus === 'PASSED';
-                    const isFailed = item.finalStatus === 'FAILED';
-
-                    const previewTotal =
-                      item.totalScore !== null
-                        ? item.totalScore
-                        : item.midtermScore !== null && item.finalScore !== null
-                        ? Math.round(
-                            (item.midtermScore * resultDetail.midtermWeight +
-                              item.finalScore * resultDetail.finalWeight) *
-                              100
-                          ) / 100
-                        : null;
-
-                    return (
-                      <tr key={item.studentId} className="hover:bg-slate-50/80 transition">
-                        <td className="px-4 py-2.5 text-slate-500">{idx + 1}</td>
-                        <td className="px-4 py-2.5 font-semibold text-slate-800">
-                          {item.studentCode}
-                        </td>
-                        <td className="px-4 py-2.5 font-medium text-slate-900">
-                          {item.fullName}
-                        </td>
-                        <td className="px-4 py-2.5 text-center font-medium text-slate-700">
-                          {item.midtermScore !== null ? item.midtermScore.toFixed(1) : '—'}
-                        </td>
-                        <td className="px-4 py-2.5 text-center font-medium text-slate-700">
-                          {item.finalScore !== null ? item.finalScore.toFixed(1) : '—'}
-                        </td>
-                        <td className="px-4 py-2.5 text-center font-bold text-slate-900">
-                          {previewTotal !== null ? previewTotal.toFixed(2) : '—'}
-                        </td>
-                        <td className="px-4 py-2.5 text-center">
-                          <span
-                            className={`font-semibold ${
-                              (item.attendanceRate ?? 100) >= resultDetail.minAttendancePct
-                                ? 'text-slate-700'
-                                : 'text-rose-600'
-                            }`}
-                          >
-                            {item.attendanceRate !== null ? `${item.attendanceRate}%` : '—'}
-                          </span>
-                        </td>
-                        <td className="px-4 py-2.5 text-center">
-                          {isPassed && (
-                            <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200">
-                              Đạt
-                            </span>
-                          )}
-                          {isFailed && (
-                            <span className="inline-flex rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700 border border-rose-200">
-                              Không đạt
-                            </span>
-                          )}
-                          {!isPassed && !isFailed && (
-                            <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                              Chờ duyệt
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {confirmError && (
-            <div className="rounded-lg bg-rose-50 p-3 text-xs font-medium text-rose-700 border border-rose-200">
-              {confirmError}
-            </div>
+          {resultDetail.confirmedAt && (
+            <span className="text-emerald-700 font-medium">
+              <strong>Ngày duyệt:</strong> {formatDateTime(resultDetail.confirmedAt)}
+              {resultDetail.confirmedBy ? ` (${resultDetail.confirmedBy})` : ''}
+            </span>
           )}
         </div>
-
-        <div className="flex flex-wrap items-center justify-between border-t border-slate-200 bg-slate-50 px-6 py-4 rounded-b-2xl">
+      }
+      footer={
+        <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-slate-500">
             {resultDetail.gradingStatus === 'CONFIRMED' ? (
               <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
@@ -324,53 +128,226 @@ export function ApprovalDetailModal({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition shadow-xs"
-            >
+            <Button type="button" variant="outline" size="sm" onClick={onClose}>
               Đóng
-            </button>
+            </Button>
 
             {resultDetail.gradingStatus === 'SUBMITTED' && (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={onOpenReturnModal}
                 disabled={isConfirming}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition shadow-xs disabled:opacity-50"
+                className="border-rose-300 text-rose-700 hover:bg-rose-50"
+                leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
               >
-                <RotateCcw className="h-3.5 w-3.5" />
                 Trả về sửa
-              </button>
+              </Button>
             )}
 
             {resultDetail.gradingStatus === 'SUBMITTED' && (
-              <button
+              <Button
                 type="button"
+                size="sm"
                 onClick={handleConfirm}
-                disabled={isConfirming || !canConfirm}
-                title={!canConfirm ? 'Còn buổi học chưa chốt điểm danh hoặc thiếu điểm' : undefined}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 transition disabled:opacity-50"
+                isLoading={isConfirming}
+                disabled={!canConfirm}
+                title={
+                  !canConfirm ? 'Còn buổi học chưa chốt điểm danh hoặc thiếu điểm' : undefined
+                }
+                className="bg-emerald-600 hover:bg-emerald-700"
+                leftIcon={!isConfirming ? <CheckCircle className="h-3.5 w-3.5" /> : undefined}
               >
-                <CheckCircle className="h-3.5 w-3.5" />
                 {isConfirming ? 'Đang duyệt...' : 'Phê duyệt kết quả'}
-              </button>
+              </Button>
             )}
 
-            {resultDetail.gradingStatus === 'CONFIRMED' && resultDetail.classStatus === 'IN_PROGRESS' && (
-              <button
-                type="button"
-                onClick={onOpenCompleteModal}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition"
-              >
-                <Lock className="h-3.5 w-3.5" />
-                Hoàn tất & Đóng lớp
-              </button>
-            )}
+            {resultDetail.gradingStatus === 'CONFIRMED' &&
+              resultDetail.classStatus === 'IN_PROGRESS' && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={onOpenCompleteModal}
+                  leftIcon={<Lock className="h-3.5 w-3.5" />}
+                >
+                  Hoàn tất & Đóng lớp
+                </Button>
+              )}
           </div>
         </div>
+      }
+    >
+      {resultDetail.returnReason && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-rose-800">
+                Lý do đã yêu cầu giảng viên chỉnh sửa
+              </h4>
+              <p className="mt-1 text-xs text-rose-700 leading-relaxed">
+                {resultDetail.returnReason}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {resultDetail.unlockedSessionsCount > 0 && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              <h4 className="text-xs font-bold text-amber-900">Chưa đủ điều kiện phê duyệt</h4>
+              <p className="mt-1 text-xs text-amber-800">
+                Còn <strong>{resultDetail.unlockedSessionsCount}</strong> buổi học chưa chốt điểm danh. Cần giảng viên phụ trách chốt toàn bộ điểm danh để tính tỷ lệ chuyên cần chính xác trước khi duyệt điểm.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+            Trọng số giữa kỳ
+          </span>
+          <p className="mt-1 text-base font-bold text-slate-900">
+            {Math.round(resultDetail.midtermWeight * 100)}%
+          </p>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+            Trọng số cuối kỳ
+          </span>
+          <p className="mt-1 text-base font-bold text-slate-900">
+            {Math.round(resultDetail.finalWeight * 100)}%
+          </p>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+            Điểm qua môn tối thiểu
+          </span>
+          <p className="mt-1 text-base font-bold text-indigo-700">
+            ≥ {resultDetail.passScore.toFixed(1)} / 10
+          </p>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+            Chuyên cần tối thiểu
+          </span>
+          <p className="mt-1 text-base font-bold text-indigo-700">
+            ≥ {resultDetail.minAttendancePct}%
+          </p>
+        </div>
       </div>
-    </div>
+
+      <div className="flex flex-wrap items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="flex items-center gap-2">
+          <UserCheck className="h-5 w-5 text-indigo-600" />
+          <span className="text-xs font-bold text-slate-800">
+            Sĩ số lớp: {totalStudents} sinh viên
+          </span>
+        </div>
+        <div className="flex items-center gap-6 text-xs">
+          <span className="flex items-center gap-1.5 font-semibold text-emerald-700">
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+            Đạt: {passedStudents} (
+            {totalStudents > 0 ? Math.round((passedStudents / totalStudents) * 100) : 0}%)
+          </span>
+          <span className="flex items-center gap-1.5 font-semibold text-rose-700">
+            <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+            Không đạt: {failedStudents} (
+            {totalStudents > 0 ? Math.round((failedStudents / totalStudents) * 100) : 0}%)
+          </span>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-slate-200">
+        <div className="max-h-96 overflow-y-auto overflow-x-auto">
+          <table className="w-full min-w-[700px] text-left text-xs">
+            <thead className="sticky top-0 bg-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+              <tr>
+                <th className="px-4 py-3">STT</th>
+                <th className="px-4 py-3">Mã SV</th>
+                <th className="px-4 py-3">Họ và tên</th>
+                <th className="px-4 py-3 text-center">Giữa kỳ</th>
+                <th className="px-4 py-3 text-center">Cuối kỳ</th>
+                <th className="px-4 py-3 text-center">Tổng kết</th>
+                <th className="px-4 py-3 text-center">Chuyên cần</th>
+                <th className="px-4 py-3 text-center">Kết quả</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 bg-white">
+              {items.map((item, idx) => {
+                const isPassed = item.finalStatus === 'PASSED';
+                const isFailed = item.finalStatus === 'FAILED';
+
+                const previewTotal =
+                  item.totalScore !== null
+                    ? item.totalScore
+                    : item.midtermScore !== null && item.finalScore !== null
+                      ? Math.round(
+                          (item.midtermScore * resultDetail.midtermWeight +
+                            item.finalScore * resultDetail.finalWeight) *
+                            100
+                        ) / 100
+                      : null;
+
+                return (
+                  <tr key={item.studentId} className="hover:bg-slate-50/80 transition">
+                    <td className="px-4 py-2.5 text-slate-500">{idx + 1}</td>
+                    <td className="px-4 py-2.5 font-semibold text-slate-800">
+                      {item.studentCode}
+                    </td>
+                    <td className="px-4 py-2.5 font-medium text-slate-900">{item.fullName}</td>
+                    <td className="px-4 py-2.5 text-center font-medium text-slate-700">
+                      {item.midtermScore !== null ? item.midtermScore.toFixed(1) : '—'}
+                    </td>
+                    <td className="px-4 py-2.5 text-center font-medium text-slate-700">
+                      {item.finalScore !== null ? item.finalScore.toFixed(1) : '—'}
+                    </td>
+                    <td className="px-4 py-2.5 text-center font-bold text-slate-900">
+                      {previewTotal !== null ? previewTotal.toFixed(2) : '—'}
+                    </td>
+                    <td className="px-4 py-2.5 text-center">
+                      <span
+                        className={`font-semibold ${
+                          (item.attendanceRate ?? 100) >= resultDetail.minAttendancePct
+                            ? 'text-slate-700'
+                            : 'text-rose-600'
+                        }`}
+                      >
+                        {item.attendanceRate !== null ? `${item.attendanceRate}%` : '—'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2.5 text-center">
+                      {isPassed && (
+                        <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200">
+                          Đạt
+                        </span>
+                      )}
+                      {isFailed && (
+                        <span className="inline-flex rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700 border border-rose-200">
+                          Không đạt
+                        </span>
+                      )}
+                      {!isPassed && !isFailed && (
+                        <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                          Chờ duyệt
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <FormErrorBanner error={confirmError} />
+    </Modal>
   );
 }
-

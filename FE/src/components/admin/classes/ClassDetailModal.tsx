@@ -1,12 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import {
-  X,
-  Calendar,
-  GraduationCap,
-  Users,
-  AlertCircle,
-  FileText,
-} from 'lucide-react';
+import { Calendar, FileText, GraduationCap, Users } from 'lucide-react';
 import type {
   ClassOffering,
   ClassSession,
@@ -23,6 +16,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { formatDateTime } from '@/utils/dateFormat';
 import { getApiErrorMessage } from '@/services/axiosClient';
+import { Modal, FormErrorBanner } from '@/components/ui/Modal';
 
 export interface ClassDetailModalProps {
   isOpen: boolean;
@@ -31,6 +25,14 @@ export interface ClassDetailModalProps {
   onClose: () => void;
   onClassUpdated: () => void;
 }
+
+const statusLabelMap: Record<ClassOffering['status'], string> = {
+  DRAFT: 'Bản nháp',
+  OPEN: 'Đang mở đăng ký',
+  IN_PROGRESS: 'Đang diễn ra',
+  CLOSED: 'Đã hoàn thành',
+  CANCELLED: 'Đã hủy',
+};
 
 export function ClassDetailModal({
   isOpen,
@@ -100,10 +102,7 @@ export function ClassDetailModal({
     onClassUpdated();
   };
 
-  const handleUpdateSession = async (
-    sessionId: string,
-    payload: Partial<CreateSessionPayload>
-  ) => {
+  const handleUpdateSession = async (sessionId: string, payload: Partial<CreateSessionPayload>) => {
     await classService.updateSession(sessionId, payload);
     await loadSessions();
     onClassUpdated();
@@ -134,136 +133,113 @@ export function ClassDetailModal({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-        <div className="relative flex flex-col w-full max-w-4xl h-[88vh] rounded-2xl bg-white shadow-2xl overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-6 py-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-indigo-600 text-white rounded-xl shadow-xs">
-                <GraduationCap className="h-6 w-6" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-bold text-slate-900">{classOffering.classCode}</h2>
-                  <span className="text-xs bg-indigo-100 text-indigo-700 font-semibold px-2 py-0.5 rounded">
-                    {classOffering.status === 'DRAFT'
-                      ? 'Bản nháp'
-                      : classOffering.status === 'OPEN'
-                        ? 'Đang mở đăng ký'
-                        : classOffering.status === 'IN_PROGRESS'
-                          ? 'Đang diễn ra'
-                          : classOffering.status === 'CLOSED'
-                            ? 'Đã hoàn thành'
-                            : 'Đã hủy'}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  {classOffering.course.name} ({classOffering.course.code}) • {classOffering.semester}
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 transition cursor-pointer"
-            >
-              <X className="h-5 w-5" />
-            </button>
+      <Modal
+        isOpen={isOpen}
+        onClose={onClose}
+        maxWidth="4xl"
+        headerClassName="border-b border-slate-200 bg-slate-50/80 px-6 py-4"
+        bodyClassName="flex-1 flex flex-col overflow-hidden p-0"
+        icon={
+          <div className="p-2.5 bg-indigo-600 text-white rounded-xl shadow-xs">
+            <GraduationCap className="h-6 w-6" />
           </div>
-
-          <div className="flex items-center gap-6 border-b border-slate-200 px-6 bg-white text-sm">
-            <button
-              type="button"
-              onClick={() => setActiveTab('sessions')}
-              className={`flex items-center gap-2 py-3.5 border-b-2 font-medium transition cursor-pointer ${
-                activeTab === 'sessions'
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <Calendar className="h-4 w-4" />
-              <span>Thời khóa biểu & Buổi học ({sessions.length})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('overview')}
-              className={`flex items-center gap-2 py-3.5 border-b-2 font-medium transition cursor-pointer ${
-                activeTab === 'overview'
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <FileText className="h-4 w-4" />
-              <span>Thông tin chung & Trọng số</span>
-            </button>
-
-            {canManage && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('roster')}
-                className={`flex items-center gap-2 py-3.5 border-b-2 font-medium transition cursor-pointer ${
-                  activeTab === 'roster'
-                    ? 'border-indigo-600 text-indigo-600'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                <Users className="h-4 w-4" />
-                <span>
-                  Học viên đăng ký ({classOffering.enrolledCount} / {classOffering.maxCapacity})
-                </span>
-              </button>
-            )}
+        }
+        title={
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-bold text-slate-900">{classOffering.classCode}</h2>
+            <span className="text-xs bg-indigo-100 text-indigo-700 font-semibold px-2 py-0.5 rounded">
+              {statusLabelMap[classOffering.status]}
+            </span>
           </div>
-
-          <div className="flex-1 overflow-y-auto p-6 bg-slate-50/50">
-            {actionError && (
-              <div className="mb-4 flex items-center gap-2 rounded-lg bg-rose-50 p-3 text-xs text-rose-700 border border-rose-200">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
-                <span>{actionError}</span>
-              </div>
-            )}
-
-            {activeTab === 'sessions' && (
-              <ClassSessionsTab
-                sessions={sessions}
-                isLoading={isLoadingSessions}
-                canEditSessions={canEditSessions}
-                canManage={canManage}
-                onAddSession={() => {
-                  setEditingSession(null);
-                  setIsAddSessionModalOpen(true);
-                }}
-                onEditSession={(sess) => {
-                  setEditingSession(sess);
-                  setIsAddSessionModalOpen(true);
-                }}
-                onDeleteSession={handleDeleteSession}
-                onUnlockAttendance={(sess) => setUnlockingSession(sess)}
-              />
-            )}
-
-            {activeTab === 'overview' && (
-              <ClassOverviewTab classOffering={classOffering} />
-            )}
-
-            {activeTab === 'roster' && (
-              <ClassRosterTab
-                students={students}
-                isLoading={isLoadingStudents}
-                enrolledCount={classOffering.enrolledCount}
-                maxCapacity={classOffering.maxCapacity}
-              />
-            )}
-          </div>
-
-          <div className="border-t border-slate-200 bg-slate-50/50 px-6 py-3">
+        }
+        description={`${classOffering.course.name} (${classOffering.course.code}) • ${classOffering.semester}`}
+        footer={
+          <div className="w-full text-left">
             <span className="text-xs text-slate-400">
               Cập nhật lần cuối: {formatDateTime(classOffering.updatedAt)}
             </span>
           </div>
+        }
+      >
+        <div className="flex items-center gap-6 border-b border-slate-200 px-6 bg-white text-sm">
+          <button
+            type="button"
+            onClick={() => setActiveTab('sessions')}
+            className={`flex items-center gap-2 py-3.5 border-b-2 font-medium transition cursor-pointer ${
+              activeTab === 'sessions'
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Calendar className="h-4 w-4" />
+            <span>Thời khóa biểu & Buổi học ({sessions.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('overview')}
+            className={`flex items-center gap-2 py-3.5 border-b-2 font-medium transition cursor-pointer ${
+              activeTab === 'overview'
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <FileText className="h-4 w-4" />
+            <span>Thông tin chung & Trọng số</span>
+          </button>
+
+          {canManage && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('roster')}
+              className={`flex items-center gap-2 py-3.5 border-b-2 font-medium transition cursor-pointer ${
+                activeTab === 'roster'
+                  ? 'border-indigo-600 text-indigo-600'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <Users className="h-4 w-4" />
+              <span>
+                Học viên đăng ký ({classOffering.enrolledCount} / {classOffering.maxCapacity})
+              </span>
+            </button>
+          )}
         </div>
-      </div>
+
+        <div className="flex-1 overflow-y-auto p-6 bg-slate-50/50 space-y-4">
+          <FormErrorBanner error={actionError} />
+
+          {activeTab === 'sessions' && (
+            <ClassSessionsTab
+              sessions={sessions}
+              isLoading={isLoadingSessions}
+              canEditSessions={canEditSessions}
+              canManage={canManage}
+              onAddSession={() => {
+                setEditingSession(null);
+                setIsAddSessionModalOpen(true);
+              }}
+              onEditSession={(sess) => {
+                setEditingSession(sess);
+                setIsAddSessionModalOpen(true);
+              }}
+              onDeleteSession={handleDeleteSession}
+              onUnlockAttendance={(sess) => setUnlockingSession(sess)}
+            />
+          )}
+
+          {activeTab === 'overview' && <ClassOverviewTab classOffering={classOffering} />}
+
+          {activeTab === 'roster' && (
+            <ClassRosterTab
+              students={students}
+              isLoading={isLoadingStudents}
+              enrolledCount={classOffering.enrolledCount}
+              maxCapacity={classOffering.maxCapacity}
+            />
+          )}
+        </div>
+      </Modal>
 
       <AddSessionModal
         isOpen={isAddSessionModalOpen}
