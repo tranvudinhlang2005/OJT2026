@@ -31,6 +31,9 @@ test.describe('Boundary & Edge Cases Suite', () => {
     await setupDefaultMocks(page, ADMIN_USER);
 
     await page.goto('/admin/classes');
+    await expect(page.getByRole('heading', { name: 'Quản lý Lớp & Lịch học' })).toBeVisible({
+      timeout: 15000,
+    });
 
     const capacityBtn = page.getByTitle('Điều chỉnh sĩ số tối đa').first();
     await expect(capacityBtn).toBeVisible();

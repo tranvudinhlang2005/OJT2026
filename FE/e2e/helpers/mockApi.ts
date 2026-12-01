@@ -654,42 +654,48 @@ export async function setupDefaultMocks(page: Page, user: MockUserSession = ADMI
           }),
         });
       } else {
+        const reqUrl = new URL(route.request().url());
+        const instructorIdParam = reqUrl.searchParams.get('instructorId');
+        const allItems = [
+          {
+            id: 101,
+            classCode: 'INT3110.O21',
+            courseId: 1,
+            courseCode: 'INT3110',
+            courseName: 'Cơ sở dữ liệu nâng cao',
+            semester: 'Học kỳ II (2026 - 2027)',
+            startDate: '2026-02-01',
+            endDate: '2026-06-01',
+            instructorId: 1,
+            instructorName: 'Nguyễn Văn Giảng',
+            maxCapacity: 40,
+            enrolledCount: 35,
+            availableSeats: 5,
+            isFull: false,
+            status: 'OPEN',
+            cancelDeadline: '2026-02-15T23:59:59Z',
+            cancelReason: null,
+            minAttendancePct: 80.0,
+            passScore: 5.0,
+            midtermWeight: 0.3,
+            finalWeight: 0.7,
+            gradingStatus: 'DRAFT',
+            startedAt: null,
+            createdById: 1,
+          },
+        ];
+        const items = instructorIdParam
+          ? allItems.filter((c) => String(c.instructorId) === instructorIdParam)
+          : allItems;
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
           body: JSON.stringify({
-            items: [
-              {
-                id: 101,
-                classCode: 'INT3110.O21',
-                courseId: 1,
-                courseCode: 'INT3110',
-                courseName: 'Cơ sở dữ liệu nâng cao',
-                semester: 'Học kỳ II (2026 - 2027)',
-                startDate: '2026-02-01',
-                endDate: '2026-06-01',
-                instructorId: 1,
-                instructorName: 'Nguyễn Văn Giảng',
-                maxCapacity: 40,
-                enrolledCount: 35,
-                availableSeats: 5,
-                isFull: false,
-                status: 'OPEN',
-                cancelDeadline: '2026-02-15T23:59:59Z',
-                cancelReason: null,
-                minAttendancePct: 80.0,
-                passScore: 5.0,
-                midtermWeight: 0.3,
-                finalWeight: 0.7,
-                gradingStatus: 'DRAFT',
-                startedAt: null,
-                createdById: 1,
-              },
-            ],
+            items,
             page: 0,
             size: 10,
-            totalElements: 1,
-            totalPages: 1,
+            totalElements: items.length,
+            totalPages: items.length > 0 ? 1 : 0,
           }),
         });
       }
