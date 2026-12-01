@@ -1,14 +1,18 @@
 import { useEffect, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { AlertCircle, X } from 'lucide-react';
 
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: ReactNode;
-  description?: string;
+  description?: ReactNode;
+  icon?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl';
+  disableClose?: boolean;
+  headerClassName?: string;
+  bodyClassName?: string;
 }
 
 const maxWidthClassMap = {
@@ -22,20 +26,34 @@ const maxWidthClassMap = {
   '5xl': 'max-w-5xl',
 };
 
+export function FormErrorBanner({ error }: { error: string | null | undefined }) {
+  if (!error) return null;
+  return (
+    <div className="flex items-center gap-2 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700">
+      <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+      <span>{error}</span>
+    </div>
+  );
+}
+
 export function Modal({
   isOpen,
   onClose,
   title,
   description,
+  icon,
   children,
   footer,
   maxWidth = 'md',
+  disableClose = false,
+  headerClassName = 'border-b border-slate-100 px-6 py-4',
+  bodyClassName = 'flex-1 overflow-y-auto px-6 py-4',
 }: ModalProps) {
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !disableClose) {
         onClose();
       }
     };
@@ -48,7 +66,7 @@ export function Modal({
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = originalOverflow;
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, disableClose]);
 
   if (!isOpen) return null;
 
@@ -60,29 +78,35 @@ export function Modal({
     >
       <div
         className="fixed inset-0"
-        onClick={onClose}
+        onClick={() => {
+          if (!disableClose) onClose();
+        }}
         aria-hidden="true"
       />
       <div
         className={`relative z-10 w-full ${maxWidthClassMap[maxWidth]} bg-white rounded-xl shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        {(title || description) && (
-          <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <div>
-              {typeof title === 'string' ? (
-                <h3 className="text-lg font-semibold text-slate-800">{title}</h3>
-              ) : (
-                title
-              )}
-              {description && (
-                <p className="mt-1 text-xs text-slate-500">{description}</p>
-              )}
+        {(icon || title || description) && (
+          <div className={`flex items-center justify-between ${headerClassName}`}>
+            <div className="flex items-center gap-3">
+              {icon}
+              <div>
+                {typeof title === 'string' ? (
+                  <h3 className="text-lg font-semibold text-slate-800">{title}</h3>
+                ) : (
+                  title
+                )}
+                {description && (
+                  <div className="mt-0.5 text-xs text-slate-500">{description}</div>
+                )}
+              </div>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
+              disabled={disableClose}
+              className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               aria-label="Đóng"
             >
               <X className="h-5 w-5" />
@@ -90,7 +114,7 @@ export function Modal({
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto px-6 py-4">{children}</div>
+        <div className={bodyClassName}>{children}</div>
 
         {footer && (
           <div className="border-t border-slate-100 bg-slate-50/50 px-6 py-4 flex items-center justify-end gap-3">
