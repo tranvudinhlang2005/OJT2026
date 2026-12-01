@@ -1,5 +1,16 @@
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
 
+function toVietnamDateParts(date: Date) {
+  const vnDate = new Date(date.getTime() + VIETNAM_OFFSET_MS);
+  return {
+    day: String(vnDate.getUTCDate()).padStart(2, '0'),
+    month: String(vnDate.getUTCMonth() + 1).padStart(2, '0'),
+    year: vnDate.getUTCFullYear(),
+    hours: String(vnDate.getUTCHours()).padStart(2, '0'),
+    minutes: String(vnDate.getUTCMinutes()).padStart(2, '0'),
+  };
+}
+
 export function formatDateTime(value?: string | number | Date | null): string {
   if (!value) {
     return '';
@@ -10,13 +21,7 @@ export function formatDateTime(value?: string | number | Date | null): string {
     return String(value);
   }
 
-  const vnDate = new Date(date.getTime() + VIETNAM_OFFSET_MS);
-  const hours = String(vnDate.getUTCHours()).padStart(2, '0');
-  const minutes = String(vnDate.getUTCMinutes()).padStart(2, '0');
-  const day = String(vnDate.getUTCDate()).padStart(2, '0');
-  const month = String(vnDate.getUTCMonth() + 1).padStart(2, '0');
-  const year = vnDate.getUTCFullYear();
-
+  const { day, month, year, hours, minutes } = toVietnamDateParts(date);
   return `${day}/${month}/${year} ${hours}:${minutes}`;
 }
 
@@ -35,10 +40,7 @@ export function formatDate(value?: string | number | Date | null): string {
     return String(value);
   }
 
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const year = date.getFullYear();
-
+  const { day, month, year } = toVietnamDateParts(date);
   return `${day}/${month}/${year}`;
 }
 

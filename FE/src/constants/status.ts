@@ -1,3 +1,6 @@
+import type { UserRole } from '../types/auth';
+import type { StudentStatus } from '../types/user';
+
 export const CLASS_STATUS = {
   DRAFT: 'DRAFT',
   OPEN: 'OPEN',
@@ -63,14 +66,14 @@ export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatusType, string> = {
   COMPLETED: 'Đã hoàn thành',
 };
 
-export const USER_ROLE_LABELS: Record<string, string> = {
-  ADMIN: 'Quản trị viên',
-  MANAGER: 'Quản lý đào tạo',
+export const USER_ROLE_LABELS: Record<UserRole, string> = {
+  TRAINING_ADMIN: 'Quản trị viên',
+  TRAINING_MANAGER: 'Quản lý đào tạo',
   INSTRUCTOR: 'Giảng viên',
   STUDENT: 'Học viên',
 };
 
-export const STUDENT_STATUS_LABELS: Record<string, string> = {
+export const STUDENT_STATUS_LABELS: Record<StudentStatus, string> = {
   ACTIVE: 'Đang học bình thường',
   SUSPENDED: 'Tạm ngưng học vụ',
   INACTIVE: 'Đã thôi học / Nghỉ học',

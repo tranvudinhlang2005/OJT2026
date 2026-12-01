@@ -21,6 +21,10 @@ describe('formatDate', () => {
     const d = new Date(2026, 9, 15);
     expect(formatDate(d)).toBe('15/10/2026');
   });
+
+  it('formats UTC ISO timestamps in GMT+7 including midnight rollover', () => {
+    expect(formatDate('2026-11-24T18:30:00.000Z')).toBe('25/11/2026');
+  });
 });
 
 describe('getTodayVietnamIsoDate', () => {

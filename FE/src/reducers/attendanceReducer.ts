@@ -50,6 +50,21 @@ export type ScheduleAction =
   | { type: 'SET_STUDENTS'; payload: StudentAttendanceRecord[] }
   | { type: 'SET_SESSIONS'; payload: TeachingSession[] };
 
+type SaveAttendancePayload = Extract<ScheduleAction, { type: 'SAVE_ATTENDANCE' }>['payload'];
+
+function applySavedAttendance(
+  session: TeachingSession,
+  payload: SaveAttendancePayload
+): TeachingSession {
+  return {
+    ...session,
+    id: payload.sessionId || session.id,
+    attendanceStatus: 'completed',
+    attendanceLocked: payload.attendanceLocked ?? session.attendanceLocked ?? false,
+    lockedAt: payload.lockedAt !== undefined ? payload.lockedAt : session.lockedAt,
+  };
+}
+
 export const initialScheduleState: ScheduleState = {
   sessions: [],
   selectedSession: null,
@@ -103,7 +118,6 @@ export function scheduleReducer(state: ScheduleState, action: ScheduleAction): S
       };
 
     case 'SAVE_ATTENDANCE': {
-      const nextLockedAt = action.payload.lockedAt;
       const keepModalOpen = Boolean(action.payload.keepModalOpen);
       return {
         ...state,
@@ -118,28 +132,11 @@ export function scheduleReducer(state: ScheduleState, action: ScheduleAction): S
                 session.time === state.selectedSession.time)
             ));
 
-          if (isTarget) {
-            return {
-              ...session,
-              id: action.payload.sessionId || session.id,
-              attendanceStatus: 'completed',
-              attendanceLocked: action.payload.attendanceLocked ?? session.attendanceLocked ?? false,
-              lockedAt: nextLockedAt !== undefined ? nextLockedAt : session.lockedAt,
-            };
-          }
-          return session;
+          return isTarget ? applySavedAttendance(session, action.payload) : session;
         }),
         selectedSession:
           keepModalOpen && state.selectedSession
-            ? {
-                ...state.selectedSession,
-                id: action.payload.sessionId || state.selectedSession.id,
-                attendanceStatus: 'completed',
-                attendanceLocked:
-                  action.payload.attendanceLocked ?? state.selectedSession.attendanceLocked ?? false,
-                lockedAt:
-                  nextLockedAt !== undefined ? nextLockedAt : state.selectedSession.lockedAt,
-              }
+            ? applySavedAttendance(state.selectedSession, action.payload)
             : state.selectedSession,
         isModalOpen: keepModalOpen ? state.isModalOpen : false,
       };

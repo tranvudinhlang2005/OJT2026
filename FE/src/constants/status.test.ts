@@ -5,6 +5,8 @@ import {
   CLASS_STATUS_LABELS,
   ENROLLMENT_STATUS_LABELS,
   GRADING_STATUS,
+  STUDENT_STATUS_LABELS,
+  USER_ROLE_LABELS,
 } from './status';
 
 describe('status constants and label helpers', () => {
@@ -55,6 +57,19 @@ describe('status constants and label helpers', () => {
       expect(ENROLLMENT_STATUS_LABELS.ENROLLED).toBe('Đang đăng ký');
       expect(ENROLLMENT_STATUS_LABELS.CANCELLED).toBe('Đã hủy');
       expect(ENROLLMENT_STATUS_LABELS.COMPLETED).toBe('Đã hoàn thành');
+    });
+
+    it('has Vietnamese labels for all canonical user roles', () => {
+      expect(USER_ROLE_LABELS.TRAINING_ADMIN).toBe('Quản trị viên');
+      expect(USER_ROLE_LABELS.TRAINING_MANAGER).toBe('Quản lý đào tạo');
+      expect(USER_ROLE_LABELS.INSTRUCTOR).toBe('Giảng viên');
+      expect(USER_ROLE_LABELS.STUDENT).toBe('Học viên');
+    });
+
+    it('has Vietnamese labels for all student statuses', () => {
+      expect(STUDENT_STATUS_LABELS.ACTIVE).toBe('Đang học bình thường');
+      expect(STUDENT_STATUS_LABELS.SUSPENDED).toBe('Tạm ngưng học vụ');
+      expect(STUDENT_STATUS_LABELS.INACTIVE).toBe('Đã thôi học / Nghỉ học');
     });
   });
 });
