@@ -1,23 +1,22 @@
 import { useState, useRef, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import {
-  CalendarDays,
   Award,
   Bell,
-  LogOut,
-  Menu,
-  X,
   BookOpen,
-  User as UserIcon,
+  CalendarDays,
   ChevronDown,
   GraduationCap,
+  LogOut,
+  User as UserIcon,
 } from 'lucide-react';
 import { ROUTES } from '../../routes/paths';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { studentService } from '../../services/studentService';
+import { PortalHeader, type PortalNavItem } from '../common/PortalHeader';
 
-const navItems = [
+const navItems: PortalNavItem[] = [
   {
     label: 'Lớp mở & Đăng ký',
     path: ROUTES.STUDENT.REGISTRATION,
@@ -39,7 +38,6 @@ const navItems = [
 ];
 
 export function StudentHeader() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [studentCode, setStudentCode] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -48,9 +46,12 @@ export function StudentHeader() {
   const { toast } = useToast();
 
   useEffect(() => {
-    studentService.getMyProfile().then((p) => {
-      if (p?.studentCode) setStudentCode(p.studentCode);
-    }).catch(() => null);
+    studentService
+      .getMyProfile()
+      .then((p) => {
+        if (p?.studentCode) setStudentCode(p.studentCode);
+      })
+      .catch(() => null);
   }, []);
 
   useEffect(() => {
@@ -70,61 +71,16 @@ export function StudentHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white shadow-xs">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
-            <GraduationCap className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-base font-bold tracking-tight text-slate-900">
-                Student Portal
-              </span>
-              <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 border border-blue-100">
-                Sinh viên
-              </span>
-            </div>
-            <span className="hidden text-xs text-slate-500 sm:block">
-              Cổng thông tin & Dịch vụ đào tạo sinh viên
-            </span>
-          </div>
-        </div>
-
-        <nav className="hidden md:flex items-center gap-1 lg:gap-2">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={({ isActive }) =>
-                  `group relative flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-blue-50 text-blue-700 font-semibold'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon
-                      className={`h-4 w-4 shrink-0 transition-colors ${
-                        isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'
-                      }`}
-                    />
-                    <span>{item.label}</span>
-                    {isActive && (
-                      <span className="absolute inset-x-3 -bottom-[17px] h-0.5 bg-blue-600 rounded-full" />
-                    )}
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2 sm:gap-3">
+    <PortalHeader
+      portalTitle="Student Portal"
+      roleBadge="Sinh viên"
+      subtitle="Cổng thông tin & Dịch vụ đào tạo sinh viên"
+      brandIcon={<GraduationCap className="h-5 w-5" />}
+      accent="blue"
+      navItems={navItems}
+      mobileMenuLabel="Mở menu"
+      rightContent={
+        <>
           <button
             type="button"
             className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition"
@@ -184,67 +140,27 @@ export function StudentHeader() {
               </div>
             )}
           </div>
-
+        </>
+      }
+      mobileFooterExtra={
+        <div className="border-t border-slate-100 pt-2 mt-2">
+          <NavLink
+            to={ROUTES.STUDENT.PROFILE}
+            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <UserIcon className="h-5 w-5 text-slate-400" />
+            <span>Hồ sơ sinh viên</span>
+          </NavLink>
           <button
             type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden"
-            aria-label="Mở menu"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50"
           >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            <LogOut className="h-5 w-5 text-rose-500" />
+            <span>Đăng xuất</span>
           </button>
         </div>
-      </div>
-
-      {mobileMenuOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 pt-2 pb-4 md:hidden space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                    isActive
-                      ? 'bg-blue-50 text-blue-700 font-semibold'
-                      : 'text-slate-600 hover:bg-slate-50'
-                  }`
-                }
-              >
-                <Icon className="h-5 w-5 shrink-0" />
-                <div>
-                  <p>{item.label}</p>
-                  <p className="text-xs text-slate-400 font-normal">{item.description}</p>
-                </div>
-              </NavLink>
-            );
-          })}
-          <div className="border-t border-slate-100 pt-2 mt-2">
-            <NavLink
-              to={ROUTES.STUDENT.PROFILE}
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              <UserIcon className="h-5 w-5 text-slate-400" />
-              <span>Hồ sơ sinh viên</span>
-            </NavLink>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                handleLogout();
-              }}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50"
-            >
-              <LogOut className="h-5 w-5 text-rose-500" />
-              <span>Đăng xuất</span>
-            </button>
-          </div>
-        </div>
-      )}
-    </header>
+      }
+    />
   );
 }
-
