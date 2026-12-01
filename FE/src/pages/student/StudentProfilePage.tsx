@@ -15,6 +15,7 @@ import { ROUTES } from '../../routes/paths';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { authService } from '../../services/authService';
+import { getApiErrorMessage } from '../../services/axiosClient';
 import { formatDate } from '../../utils/dateFormat';
 import { useStudentProfileQuery } from '../../hooks/queries/useStudentQueries';
 
@@ -73,8 +74,7 @@ export default function StudentProfilePage() {
         navigate(ROUTES.AUTH.LOGIN, { replace: true });
       }, 1500);
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      toast.error(axiosErr.response?.data?.message || 'Đổi mật khẩu thất bại.');
+      toast.error(getApiErrorMessage(err, 'Đổi mật khẩu thất bại.'));
     } finally {
       setChangingPassword(false);
     }

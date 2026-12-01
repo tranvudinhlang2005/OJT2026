@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/contexts/ToastContext';
 import { instructorService, type ClassResultSheet } from '@/services/instructorService';
+import { getApiErrorMessage } from '@/services/axiosClient';
 import {
   useTeacherClasses,
   useTeacherClassResultsQuery,
@@ -199,10 +200,7 @@ export function useTeacherGradesController(): UseTeacherGradesControllerResult {
 
         setClassToSubmit(cls);
       } catch (err: unknown) {
-        const axiosErr = err as { response?: { data?: { message?: string } } };
-        toast.error(
-          axiosErr.response?.data?.message || 'Không thể kiểm tra dữ liệu điểm trước khi nộp.'
-        );
+        toast.error(getApiErrorMessage(err, 'Không thể kiểm tra dữ liệu điểm trước khi nộp.'));
       }
     },
     [activeClass, resultSheet, scoresDraft, saveDraft, toast]

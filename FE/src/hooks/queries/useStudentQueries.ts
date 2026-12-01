@@ -3,6 +3,7 @@ import { studentService } from '@/services/studentService';
 import { scheduleService } from '@/services/scheduleService';
 import { classService } from '@/services/classService';
 import { toPageResult } from '@/services/apiUtils';
+import { getApiErrorMessage } from '@/services/axiosClient';
 import { queryKeys } from '@/queries/queryKeys';
 import { useToast } from '@/contexts/ToastContext';
 import { mapClassOfferingToOpenClass } from '@/utils/openClassMapper';
@@ -94,7 +95,7 @@ export function useStudentEnrollmentMutations() {
       } else if (code === 'ACCOUNT_SUSPENDED') {
         toast.error('Tài khoản của bạn đang bị đình chỉ, không được phép đăng ký.');
       } else {
-        toast.error(axiosErr.response?.data?.message || 'Đăng ký lớp học thất bại.');
+        toast.error(getApiErrorMessage(err, 'Đăng ký lớp học thất bại.'));
       }
     },
   });
@@ -107,10 +108,7 @@ export function useStudentEnrollmentMutations() {
       invalidateRegistration();
     },
     onError: (err: unknown) => {
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      toast.error(
-        axiosErr.response?.data?.message || 'Hủy đăng ký thất bại (có thể đã quá hạn hủy).'
-      );
+      toast.error(getApiErrorMessage(err, 'Hủy đăng ký thất bại (có thể đã quá hạn hủy).'));
     },
   });
 
