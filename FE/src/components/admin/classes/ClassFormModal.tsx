@@ -7,7 +7,7 @@ import type {
   InstructorSummary,
   UpdateClassPayload,
 } from '@/types/classOffering';
-import { validateClassDates, validateGradeWeights } from '@/utils/validation';
+import { validateClassDates } from '@/utils/validation';
 import { ClassGradePolicyFields } from './form/ClassGradePolicyFields';
 import { Modal, FormErrorBanner } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
@@ -144,12 +144,6 @@ function ClassFormModalContent({
       return;
     }
 
-    const weightErr = validateGradeWeights(Number(midtermWeight), Number(finalWeight));
-    if (weightErr) {
-      setError(weightErr);
-      return;
-    }
-
     if (classOffering && Number(maxCapacity) < classOffering.enrolledCount) {
       setError(
         `Sĩ số tối đa không được nhỏ hơn số học viên đã đăng ký (${classOffering.enrolledCount} học viên).`
@@ -167,10 +161,6 @@ function ClassFormModalContent({
             endDate,
             maxCapacity: Number(maxCapacity),
             cancelDeadline,
-            minAttendancePct: Number(minAttendancePct),
-            passScore: Number(passScore),
-            midtermWeight: Number(midtermWeight),
-            finalWeight: Number(finalWeight),
           });
         } else {
           await onCreate({
@@ -182,10 +172,6 @@ function ClassFormModalContent({
             instructorId: instructorId || null,
             maxCapacity: Number(maxCapacity),
             cancelDeadline,
-            minAttendancePct: Number(minAttendancePct),
-            passScore: Number(passScore),
-            midtermWeight: Number(midtermWeight),
-            finalWeight: Number(finalWeight),
           });
         }
       },
@@ -470,8 +456,6 @@ function ClassFormModalContent({
           passScore={passScore}
           midtermWeight={midtermWeight}
           finalWeight={finalWeight}
-          onMinAttendanceChange={setMinAttendancePct}
-          onPassScoreChange={setPassScore}
         />
 
         <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">

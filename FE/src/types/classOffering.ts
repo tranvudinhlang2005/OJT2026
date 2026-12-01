@@ -92,10 +92,6 @@ export interface CreateClassPayload {
   instructorId?: string | null;
   maxCapacity: number;
   cancelDeadline: string;
-  minAttendancePct?: number;
-  passScore?: number;
-  midtermWeight?: number;
-  finalWeight?: number;
 }
 
 export interface UpdateClassPayload {
@@ -107,10 +103,6 @@ export interface UpdateClassPayload {
   instructorId?: string | null;
   maxCapacity?: number;
   cancelDeadline?: string;
-  minAttendancePct?: number;
-  passScore?: number;
-  midtermWeight?: number;
-  finalWeight?: number;
 }
 
 export interface CreateSessionPayload {

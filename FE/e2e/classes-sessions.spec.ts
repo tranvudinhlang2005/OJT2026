@@ -21,7 +21,7 @@ test.describe('Classes & Sessions Management Suite', () => {
     await expect(page.getByText('35 / 40').first()).toBeVisible();
   });
 
-  test('Mở modal tạo lớp học và tự động nạp trọng số môn học', async ({ page }) => {
+  test('Mở modal tạo lớp học và tự động nạp chính sách điểm chỉ đọc theo môn học', async ({ page }) => {
     await page.goto('/admin/classes');
 
     await page.getByRole('button', { name: 'Tạo lớp học mới' }).click();
@@ -31,6 +31,13 @@ test.describe('Classes & Sessions Management Suite', () => {
     await courseSelect.selectOption('1');
 
     await expect(page.locator('input[value*="INT3110"]')).toBeVisible();
+    const policyInputs = page.locator('form div.bg-slate-50 input[type="number"]');
+    await expect(policyInputs).toHaveCount(4);
+    for (let i = 0; i < 4; i++) {
+      await expect(policyInputs.nth(i)).toBeDisabled();
+    }
+    await expect(policyInputs.nth(0)).toHaveValue('80');
+    await expect(policyInputs.nth(1)).toHaveValue('5');
   });
 
   test('Gán giảng viên cho lớp học (PUT /classes/{id}/instructor)', async ({ page }) => {
