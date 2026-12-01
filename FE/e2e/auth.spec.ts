@@ -141,4 +141,21 @@ test.describe('Authentication & Authorization Suite', () => {
     const token = await page.evaluate(() => localStorage.getItem('token'));
     expect(token).toBeNull();
   });
+
+  test('Chờ xác thực phiên tại trang chủ / rồi điều hướng đúng cổng vai trò', async ({ page }) => {
+    await setupDefaultMocks(page, STUDENT_USER);
+    await page.route('**/api/v1/auth/me', async (route) => {
+      await new Promise((r) => setTimeout(r, 150));
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(STUDENT_USER),
+      });
+    });
+
+    await page.goto('/');
+
+    await expect(page).toHaveURL(/\/student\/schedule/);
+    await expect(page.getByRole('heading', { name: 'Thời khóa biểu cá nhân' })).toBeVisible();
+  });
 });

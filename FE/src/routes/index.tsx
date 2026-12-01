@@ -4,11 +4,15 @@ import TeacherLayout from '../layouts/TeacherLayout';
 import StudentLayout from '../layouts/StudentLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RouteErrorBoundary } from '../components/common/RouteErrorBoundary';
+import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ROUTES } from './paths';
 import { useAuth } from '../contexts/AuthContext';
 
 function RootRedirect() {
-  const { role, isAuthenticated } = useAuth();
+  const { role, isAuthenticated, isLoading } = useAuth();
+  if (isLoading) {
+    return <LoadingSpinner text="Đang xác thực quyền truy cập..." />;
+  }
   if (!isAuthenticated) {
     return <Navigate to={ROUTES.AUTH.LOGIN} replace />;
   }
