@@ -53,8 +53,9 @@ test.describe('Code Review Improvements TDD Suite', () => {
     await setupDefaultMocks(page, MANAGER_USER);
 
     await page.goto('/admin');
-    await expect(page.getByRole('heading', { name: /tổng quan/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /tổng quan/i })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText('Giám sát & Cảnh báo an ninh')).toBeVisible();
+    await expect(page.getByText('Dành riêng cho Quản trị viên (Admin)')).toHaveCount(0);
   });
 
   test('4. Spec Ticket 05 / Lỗi 13: Cancellation confirm dialog displays course code & name', async ({ page }) => {

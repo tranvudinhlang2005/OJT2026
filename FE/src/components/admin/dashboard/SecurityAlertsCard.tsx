@@ -93,12 +93,9 @@ export function SecurityAlertsCard({ alerts, isLoading }: SecurityAlertsCardProp
       </div>
 
       <div className="mt-5">
-        <div className="flex items-center justify-between mb-2">
+        <div className="mb-2">
           <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
             20 sự kiện an ninh mới nhất (Nhật ký thời gian thực)
-          </span>
-          <span className="text-[11px] text-slate-400">
-            Dành riêng cho Quản trị viên (Admin)
           </span>
         </div>
 
