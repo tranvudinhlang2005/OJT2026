@@ -48,14 +48,21 @@ test.describe('Code Review Improvements TDD Suite', () => {
     await expect(page.getByText('Tỷ lệ chuyên cần').first()).toBeVisible();
   });
 
-  test('3. Spec: Security Alerts card is visible to TRAINING_MANAGER per admin-spec.md and api-contracts', async ({ page }) => {
-    await injectSession(page, MANAGER_USER);
-    await setupDefaultMocks(page, MANAGER_USER);
+  test('3. Spec: Security Alerts card renders minimally for both TRAINING_ADMIN and TRAINING_MANAGER', async ({ page }) => {
+    const roleCases = [
+      { session: ADMIN_USER, expectedHeading: /tổng quan hệ thống/i },
+      { session: MANAGER_USER, expectedHeading: /tổng quan đào tạo/i },
+    ];
 
-    await page.goto('/admin');
-    await expect(page.getByRole('heading', { name: /tổng quan/i })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('Giám sát & Cảnh báo an ninh')).toBeVisible();
-    await expect(page.getByText('Dành riêng cho Quản trị viên (Admin)')).toHaveCount(0);
+    for (const roleCase of roleCases) {
+      await injectSession(page, roleCase.session);
+      await setupDefaultMocks(page, roleCase.session);
+
+      await page.goto('/admin');
+      await expect(page.getByRole('heading', { name: roleCase.expectedHeading })).toBeVisible({ timeout: 15000 });
+      await expect(page.getByText('Giám sát & Cảnh báo an ninh')).toBeVisible();
+      await expect(page.getByText('Dành riêng cho Quản trị viên (Admin)')).toHaveCount(0);
+    }
   });
 
   test('4. Spec Ticket 05 / Lỗi 13: Cancellation confirm dialog displays course code & name', async ({ page }) => {
