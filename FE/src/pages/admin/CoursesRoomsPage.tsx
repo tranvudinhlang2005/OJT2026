@@ -17,8 +17,7 @@ import { CourseTable } from '../../components/admin/courses/CourseTable';
 import { CreateCourseModal } from '../../components/admin/courses/CreateCourseModal';
 import { EditCourseModal } from '../../components/admin/courses/EditCourseModal';
 import { RoomTable } from '../../components/admin/rooms/RoomTable';
-import { CreateRoomModal } from '../../components/admin/rooms/CreateRoomModal';
-import { EditRoomModal } from '../../components/admin/rooms/EditRoomModal';
+import { RoomFormModal } from '../../components/admin/rooms/RoomFormModal';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePagination } from '../../hooks/usePagination';
 import {
@@ -303,19 +302,17 @@ export default function CoursesRoomsPage() {
         }}
       />
 
-      <CreateRoomModal
-        isOpen={isCreateRoomOpen}
-        onClose={() => setIsCreateRoomOpen(false)}
-        onSubmit={async (payload) => {
+      <RoomFormModal
+        isOpen={isCreateRoomOpen || Boolean(editingRoom)}
+        room={editingRoom}
+        onClose={() => {
+          setIsCreateRoomOpen(false);
+          setEditingRoom(null);
+        }}
+        onCreate={async (payload) => {
           await roomMutations.createRoom(payload);
         }}
-      />
-
-      <EditRoomModal
-        isOpen={!!editingRoom}
-        room={editingRoom}
-        onClose={() => setEditingRoom(null)}
-        onSubmit={async (id, payload) => {
+        onUpdate={async (id, payload) => {
           await roomMutations.updateRoom({ id, payload });
         }}
       />
