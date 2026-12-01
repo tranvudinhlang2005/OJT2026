@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   setupDefaultMocks,
   injectSession,
@@ -6,6 +6,63 @@ import {
   ADMIN_USER,
   INSTRUCTOR_USER,
 } from './helpers/mockApi';
+
+async function mockSingleDraftClass(
+  page: Page,
+  overrides: Record<string, unknown> = {}
+): Promise<void> {
+  await page.route('**/api/v1/classes**', async (route) => {
+    if (route.request().method() === 'GET' && !route.request().url().includes('/sessions')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          items: [
+            {
+              id: 101,
+              classCode: 'INT3110.O21',
+              courseId: 1,
+              courseCode: 'INT3110',
+              courseName: 'Cơ sở dữ liệu nâng cao',
+              semester: 'Học kỳ II (2026 - 2027)',
+              startDate: '2026-02-01',
+              endDate: '2026-06-01',
+              instructorId: null,
+              instructorName: null,
+              maxCapacity: 40,
+              enrolledCount: 0,
+              availableSeats: 40,
+              isFull: false,
+              status: 'DRAFT',
+              cancelDeadline: createVietnamIsoString(2026, 2, 15, 23, 59),
+              cancelReason: null,
+              minAttendancePct: 80.0,
+              passScore: 5.0,
+              midtermWeight: 0.3,
+              finalWeight: 0.7,
+              gradingStatus: 'DRAFT',
+              ...overrides,
+            },
+          ],
+          page: 0,
+          size: 20,
+          totalElements: 1,
+          totalPages: 1,
+        }),
+      });
+    } else {
+      await route.fallback();
+    }
+  });
+}
+
+async function expectReadOnlyPolicy(policyInputs: Locator, expected: [string, string, string, string]) {
+  await expect(policyInputs).toHaveCount(4);
+  for (let i = 0; i < expected.length; i++) {
+    await expect(policyInputs.nth(i)).toBeDisabled();
+    await expect(policyInputs.nth(i)).toHaveValue(expected[i]);
+  }
+}
 
 test.describe('Classes & Sessions Management Suite', () => {
   test.beforeEach(async ({ page }) => {
@@ -65,47 +122,11 @@ test.describe('Classes & Sessions Management Suite', () => {
       }
     });
 
-    await page.route('**/api/v1/classes**', async (route) => {
-      if (route.request().method() === 'GET' && !route.request().url().includes('/sessions')) {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            items: [
-              {
-                id: 101,
-                classCode: 'INT3110.O21',
-                courseId: 1,
-                courseCode: 'INT3110',
-                courseName: 'Cơ sở dữ liệu nâng cao',
-                semester: 'Học kỳ II (2026 - 2027)',
-                startDate: '2026-02-01',
-                endDate: '2026-06-01',
-                instructorId: null,
-                instructorName: null,
-                maxCapacity: 40,
-                enrolledCount: 0,
-                availableSeats: 40,
-                isFull: false,
-                status: 'DRAFT',
-                cancelDeadline: '2026-02-15T23:59:59Z',
-                cancelReason: null,
-                minAttendancePct: 85.0,
-                passScore: 5.5,
-                midtermWeight: 0.35,
-                finalWeight: 0.65,
-                gradingStatus: 'DRAFT',
-              },
-            ],
-            page: 0,
-            size: 20,
-            totalElements: 1,
-            totalPages: 1,
-          }),
-        });
-      } else {
-        await route.fallback();
-      }
+    await mockSingleDraftClass(page, {
+      minAttendancePct: 85.0,
+      passScore: 5.5,
+      midtermWeight: 0.35,
+      finalWeight: 0.65,
     });
 
     await page.goto('/admin/classes');
@@ -121,82 +142,21 @@ test.describe('Classes & Sessions Management Suite', () => {
     const courseSelect = page.locator('form select').first();
     await courseSelect.selectOption('1');
     await expect(page.locator('input[value*="INT3110"]')).toBeVisible();
-    await expect(policyInputs).toHaveCount(4);
-    for (let i = 0; i < 4; i++) {
-      await expect(policyInputs.nth(i)).toBeDisabled();
-    }
-    await expect(policyInputs.nth(0)).toHaveValue('80');
-    await expect(policyInputs.nth(1)).toHaveValue('5');
-    await expect(policyInputs.nth(2)).toHaveValue('0.3');
-    await expect(policyInputs.nth(3)).toHaveValue('0.7');
+    await expectReadOnlyPolicy(policyInputs, ['80', '5', '0.3', '0.7']);
 
     await courseSelect.selectOption('2');
-    for (let i = 0; i < 4; i++) {
-      await expect(policyInputs.nth(i)).toBeDisabled();
-    }
-    await expect(policyInputs.nth(0)).toHaveValue('75');
-    await expect(policyInputs.nth(1)).toHaveValue('6.5');
-    await expect(policyInputs.nth(2)).toHaveValue('0.4');
-    await expect(policyInputs.nth(3)).toHaveValue('0.6');
+    await expectReadOnlyPolicy(policyInputs, ['75', '6.5', '0.4', '0.6']);
 
     await page.getByRole('button', { name: 'Hủy bỏ' }).click();
 
     await page.getByTitle('Sửa thông tin lớp').first().click();
     await expect(page.getByText(/Chỉnh sửa lớp INT3110\.O21/i)).toBeVisible();
-    await expect(policyInputs).toHaveCount(4);
-    for (let i = 0; i < 4; i++) {
-      await expect(policyInputs.nth(i)).toBeDisabled();
-    }
-    await expect(policyInputs.nth(0)).toHaveValue('85');
-    await expect(policyInputs.nth(1)).toHaveValue('5.5');
-    await expect(policyInputs.nth(2)).toHaveValue('0.35');
-    await expect(policyInputs.nth(3)).toHaveValue('0.65');
+    await expectReadOnlyPolicy(policyInputs, ['85', '5.5', '0.35', '0.65']);
   });
 
   test('Gán giảng viên cho lớp học (PUT /classes/{id}/instructor)', async ({ page }) => {
     let putInstructorCalled = false;
-    await page.route('**/api/v1/classes**', async (route) => {
-      if (route.request().method() === 'GET' && !route.request().url().includes('/sessions')) {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            items: [
-              {
-                id: 101,
-                classCode: 'INT3110.O21',
-                courseId: 1,
-                courseCode: 'INT3110',
-                courseName: 'Cơ sở dữ liệu nâng cao',
-                semester: 'Học kỳ II (2026 - 2027)',
-                startDate: '2026-02-01',
-                endDate: '2026-06-01',
-                instructorId: null,
-                instructorName: null,
-                maxCapacity: 40,
-                enrolledCount: 0,
-                availableSeats: 40,
-                isFull: false,
-                status: 'DRAFT',
-                cancelDeadline: '2026-02-15T23:59:59Z',
-                cancelReason: null,
-                minAttendancePct: 80.0,
-                passScore: 5.0,
-                midtermWeight: 0.3,
-                finalWeight: 0.7,
-                gradingStatus: 'DRAFT',
-              },
-            ],
-            page: 0,
-            size: 10,
-            totalElements: 1,
-            totalPages: 1,
-          }),
-        });
-      } else {
-        await route.fallback();
-      }
-    });
+    await mockSingleDraftClass(page);
 
     await page.route('**/api/v1/classes/**/instructor', async (route) => {
       if (route.request().method() === 'PUT') {
@@ -239,50 +199,18 @@ test.describe('Classes & Sessions Management Suite', () => {
 
   test('Chặn xác nhận phân công nếu giảng viên hiện tại đang tạm ngừng nhận lớp', async ({ page }) => {
     let submittedInstructorId: number | null = null;
-    await page.route('**/api/v1/classes**', async (route) => {
-      if (route.request().method() === 'GET' && !route.request().url().includes('/sessions')) {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            items: [
-              {
-                id: 101,
-                classCode: 'INT3110.O21',
-                courseId: 1,
-                courseCode: 'INT3110',
-                courseName: 'Cơ sở dữ liệu nâng cao',
-                semester: 'Học kỳ II (2026 - 2027)',
-                startDate: '2026-02-01',
-                endDate: '2026-06-01',
-                instructorId: 1,
-                instructorName: 'Giảng viên Tạm Ngừng',
-                maxCapacity: 40,
-                enrolledCount: 0,
-                availableSeats: 40,
-                isFull: false,
-                status: 'DRAFT',
-                cancelDeadline: '2026-02-15T23:59:59Z',
-                cancelReason: null,
-                minAttendancePct: 80.0,
-                passScore: 5.0,
-                midtermWeight: 0.3,
-                finalWeight: 0.7,
-                gradingStatus: 'DRAFT',
-              },
-            ],
-            page: 0,
-            size: 20,
-            totalElements: 1,
-            totalPages: 1,
-          }),
-        });
-      } else {
-        await route.fallback();
-      }
+    await mockSingleDraftClass(page, {
+      instructorId: 1,
+      instructorName: 'Giảng viên Tạm Ngừng',
+    });
+
+    let releaseInstructors!: () => void;
+    const instructorsGate = new Promise<void>((resolve) => {
+      releaseInstructors = resolve;
     });
 
     await page.route('**/api/v1/instructors**', async (route) => {
+      await instructorsGate;
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -335,6 +263,11 @@ test.describe('Classes & Sessions Management Suite', () => {
     const assignBtn = page.getByTitle('Phân công giảng viên').first();
     await expect(assignBtn).toBeVisible({ timeout: 15000 });
     await assignBtn.click();
+
+    await expect(page.getByText('Đang tải danh sách giảng viên...')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Xác nhận phân công' })).toBeDisabled();
+
+    releaseInstructors();
 
     await expect(page.getByText('Tạm ngừng nhận lớp')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Xác nhận phân công' })).toBeDisabled();

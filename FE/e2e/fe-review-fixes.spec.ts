@@ -48,22 +48,23 @@ test.describe('Code Review Improvements TDD Suite', () => {
     await expect(page.getByText('Tỷ lệ chuyên cần').first()).toBeVisible();
   });
 
-  test('3. Spec: Security Alerts card renders minimally for both TRAINING_ADMIN and TRAINING_MANAGER', async ({ page }) => {
-    const roleCases = [
-      { session: ADMIN_USER, expectedHeading: /tổng quan hệ thống/i },
-      { session: MANAGER_USER, expectedHeading: /tổng quan đào tạo/i },
-    ];
-
-    for (const roleCase of roleCases) {
+  for (const roleCase of [
+    { session: ADMIN_USER, expectedHeading: /tổng quan hệ thống/i },
+    { session: MANAGER_USER, expectedHeading: /tổng quan đào tạo/i },
+  ]) {
+    test(`3. Spec: Security Alerts card renders minimally for ${roleCase.session.role}`, async ({ page }) => {
       await injectSession(page, roleCase.session);
       await setupDefaultMocks(page, roleCase.session);
 
       await page.goto('/admin');
       await expect(page.getByRole('heading', { name: roleCase.expectedHeading })).toBeVisible({ timeout: 15000 });
       await expect(page.getByText('Giám sát & Cảnh báo an ninh')).toBeVisible();
+      await expect(page.getByText('Đăng nhập thất bại')).toBeVisible();
+      await expect(page.getByText('Tài khoản bị khóa')).toBeVisible();
+      await expect(page.getByText('Từ chối truy cập')).toBeVisible();
       await expect(page.getByText('Dành riêng cho Quản trị viên (Admin)')).toHaveCount(0);
-    }
-  });
+    });
+  }
 
   test('4. Spec Ticket 05 / Lỗi 13: Cancellation confirm dialog displays course code & name', async ({ page }) => {
     await injectSession(page, STUDENT_USER);
