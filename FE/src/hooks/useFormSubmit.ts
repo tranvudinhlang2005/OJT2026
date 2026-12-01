@@ -4,6 +4,8 @@ import { getApiErrorDetails, getApiErrorMessage } from '@/services/axiosClient';
 export interface SubmitOutcome<T> {
   ok: boolean;
   value?: T;
+  error?: string;
+  fieldErrors?: Record<string, string>;
 }
 
 export async function runGuardedSubmit<T>(
@@ -30,7 +32,7 @@ export async function runGuardedSubmit<T>(
     const details = getApiErrorDetails(err, handlers.fallbackMessage);
     const message = getApiErrorMessage(err, handlers.fallbackMessage);
     handlers.onError(message, details.fieldErrors);
-    return { ok: false };
+    return { ok: false, error: details.message, fieldErrors: details.fieldErrors };
   } finally {
     lockRef.current = false;
     handlers.onFinish();

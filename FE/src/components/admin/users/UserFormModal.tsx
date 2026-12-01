@@ -7,7 +7,6 @@ import type {
   StudentStatus,
   UpdateUserPayload,
 } from '../../../types/user';
-import { getApiErrorDetails } from '../../../services/axiosClient';
 import { validateCreateUserInput } from '../../../utils/validation';
 import { getTodayVietnamIsoDate } from '../../../utils/dateFormat';
 import { Modal, FormErrorBanner } from '../../ui/Modal';
@@ -157,10 +156,9 @@ const UserFormModalContent: React.FC<{
       return;
     }
 
-    let capturedDetail: ReturnType<typeof getApiErrorDetails> | null = null;
-    const outcome = await submit(async () => {
-      try {
-        await onCreate({
+    const outcome = await submit(
+      () =>
+        onCreate({
           username,
           email,
           fullName,
@@ -172,23 +170,16 @@ const UserFormModalContent: React.FC<{
           instructorCode: role === 'INSTRUCTOR' ? instructorCode : undefined,
           department: role === 'INSTRUCTOR' ? department : undefined,
           phone: role === 'INSTRUCTOR' ? phone : undefined,
-        });
-      } catch (err) {
-        capturedDetail = getApiErrorDetails(err, 'Có lỗi xảy ra khi tạo tài khoản');
-        throw err;
-      }
-    }, 'Có lỗi xảy ra khi tạo tài khoản');
+        }),
+      'Có lỗi xảy ra khi tạo tài khoản'
+    );
 
     if (outcome.ok) {
       onClose();
-    } else if (capturedDetail) {
-      const detail = capturedDetail as ReturnType<typeof getApiErrorDetails>;
-      if (Object.keys(detail.fieldErrors).length > 0) {
-        setFieldErrors(detail.fieldErrors);
-        setError(detail.message && !detail.message.includes('chưa hợp lệ') ? detail.message : null);
-      } else {
-        setError(detail.message);
-      }
+    } else if (outcome.fieldErrors && Object.keys(outcome.fieldErrors).length > 0) {
+      setError(outcome.error && !outcome.error.includes('chưa hợp lệ') ? outcome.error : null);
+    } else if (outcome.error) {
+      setError(outcome.error);
     }
   };
 

@@ -74,15 +74,11 @@ export function Modal({
     <div
       role="dialog"
       aria-modal="true"
+      onClick={() => {
+        if (!disableClose) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-200"
     >
-      <div
-        className="fixed inset-0"
-        onClick={() => {
-          if (!disableClose) onClose();
-        }}
-        aria-hidden="true"
-      />
       <div
         className={`relative z-10 w-full ${maxWidthClassMap[maxWidth]} bg-white rounded-xl shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
@@ -114,7 +110,11 @@ export function Modal({
           </div>
         )}
 
-        <div className={bodyClassName}>{children}</div>
+        <div
+          className={`${bodyClassName.includes('overflow-') ? '' : 'flex-1 overflow-y-auto '} ${bodyClassName}`.trim()}
+        >
+          {children}
+        </div>
 
         {footer && (
           <div className="border-t border-slate-100 bg-slate-50/50 px-6 py-4 flex items-center justify-end gap-3">

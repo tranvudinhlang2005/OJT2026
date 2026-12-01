@@ -4,6 +4,7 @@ import type { CourseItem, CreateCoursePayload, UpdateCoursePayload } from '../..
 import { Modal, FormErrorBanner } from '../../ui/Modal';
 import { Button } from '../../ui/Button';
 import { useFormSubmit } from '../../../hooks/useFormSubmit';
+import { validateGradeWeights } from '../../../utils/validation';
 
 interface CourseFormModalProps {
   isOpen: boolean;
@@ -69,8 +70,9 @@ export function CourseFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (Math.abs(Number(midtermWeight) + Number(finalWeight) - 1.0) > 0.001) {
-      setError('Tổng trọng số điểm giữa kỳ và cuối kỳ phải bằng 100% (1.0).');
+    const weightError = validateGradeWeights(Number(midtermWeight), Number(finalWeight));
+    if (weightError) {
+      setError(weightError);
       return;
     }
 

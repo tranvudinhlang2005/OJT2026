@@ -7,7 +7,6 @@ import type {
   InstructorSummary,
   UpdateClassPayload,
 } from '@/types/classOffering';
-import { getApiErrorDetails } from '@/services/axiosClient';
 import { validateClassDates, validateGradeWeights } from '@/utils/validation';
 import { ClassGradePolicyFields } from './form/ClassGradePolicyFields';
 import { Modal, FormErrorBanner } from '@/components/ui/Modal';
@@ -158,45 +157,36 @@ function ClassFormModalContent({
       return;
     }
 
-    let capturedDetail: ReturnType<typeof getApiErrorDetails> | null = null;
     const outcome = await submit(
       async () => {
-        try {
-          if (classOffering) {
-            await onUpdate(classOffering.id, {
-              classCode: classCode.trim().toUpperCase(),
-              semester,
-              startDate,
-              endDate,
-              maxCapacity: Number(maxCapacity),
-              cancelDeadline,
-              minAttendancePct: Number(minAttendancePct),
-              passScore: Number(passScore),
-              midtermWeight: Number(midtermWeight),
-              finalWeight: Number(finalWeight),
-            });
-          } else {
-            await onCreate({
-              classCode: classCode.trim().toUpperCase(),
-              courseId,
-              semester,
-              startDate,
-              endDate,
-              instructorId: instructorId || null,
-              maxCapacity: Number(maxCapacity),
-              cancelDeadline,
-              minAttendancePct: Number(minAttendancePct),
-              passScore: Number(passScore),
-              midtermWeight: Number(midtermWeight),
-              finalWeight: Number(finalWeight),
-            });
-          }
-        } catch (err) {
-          capturedDetail = getApiErrorDetails(
-            err,
-            classOffering ? 'Lỗi khi cập nhật lớp học' : 'Lỗi khi tạo lớp học phần'
-          );
-          throw err;
+        if (classOffering) {
+          await onUpdate(classOffering.id, {
+            classCode: classCode.trim().toUpperCase(),
+            semester,
+            startDate,
+            endDate,
+            maxCapacity: Number(maxCapacity),
+            cancelDeadline,
+            minAttendancePct: Number(minAttendancePct),
+            passScore: Number(passScore),
+            midtermWeight: Number(midtermWeight),
+            finalWeight: Number(finalWeight),
+          });
+        } else {
+          await onCreate({
+            classCode: classCode.trim().toUpperCase(),
+            courseId,
+            semester,
+            startDate,
+            endDate,
+            instructorId: instructorId || null,
+            maxCapacity: Number(maxCapacity),
+            cancelDeadline,
+            minAttendancePct: Number(minAttendancePct),
+            passScore: Number(passScore),
+            midtermWeight: Number(midtermWeight),
+            finalWeight: Number(finalWeight),
+          });
         }
       },
       classOffering ? 'Lỗi khi cập nhật lớp học' : 'Lỗi khi tạo lớp học phần'
@@ -204,10 +194,8 @@ function ClassFormModalContent({
 
     if (outcome.ok) {
       onClose();
-    } else if (capturedDetail) {
-      const detail = capturedDetail as ReturnType<typeof getApiErrorDetails>;
-      setError(detail.message);
-      setFieldErrors(detail.fieldErrors);
+    } else if (outcome.error) {
+      setError(outcome.error);
     }
   };
 

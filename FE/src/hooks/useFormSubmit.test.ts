@@ -71,7 +71,11 @@ describe('runGuardedSubmit', () => {
       }
     );
 
-    expect(outcome).toEqual({ ok: false });
+    expect(outcome).toEqual({
+      ok: false,
+      error: 'Dữ liệu không hợp lệ',
+      fieldErrors: { code: 'Mã đã tồn tại' },
+    });
     expect(lockRef.current).toBe(false);
     expect(onError).toHaveBeenCalledWith('Dữ liệu không hợp lệ (code: Mã đã tồn tại)', {
       code: 'Mã đã tồn tại',

@@ -39,6 +39,7 @@ export function TeacherGradeEntryModal({
     <Modal
       isOpen
       onClose={onClose}
+      disableClose={isSaving || isSubmittingApproval}
       maxWidth="3xl"
       title={
         <div>
@@ -80,11 +81,17 @@ export function TeacherGradeEntryModal({
             Phiên bản sổ điểm: v{resultSheet?.version || 1}
           </span>
           <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={onClose}>
-              Đóng
-            </Button>
             {activeClass.gradingStatus === 'DRAFT' && (
               <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSaving || isSubmittingApproval}
+                  onClick={onClose}
+                >
+                  Đóng
+                </Button>
                 <Button
                   type="button"
                   variant="outline"

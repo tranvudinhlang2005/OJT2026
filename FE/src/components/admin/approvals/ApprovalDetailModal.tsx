@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -32,7 +33,13 @@ export function ApprovalDetailModal({
   onOpenReturnModal,
   onOpenCompleteModal,
 }: ApprovalDetailModalProps) {
-  const { isSubmitting: isConfirming, error: confirmError, submit } = useFormSubmit();
+  const { isSubmitting: isConfirming, error: confirmError, reset: resetConfirm, submit } = useFormSubmit();
+
+  useEffect(() => {
+    if (!isOpen) {
+      resetConfirm();
+    }
+  }, [isOpen, resetConfirm]);
 
   if (!isOpen || !resultDetail) return null;
 
@@ -47,6 +54,10 @@ export function ApprovalDetailModal({
     resultDetail.sessionsCount > 0 &&
     resultDetail.unlockedSessionsCount === 0 &&
     !hasIncompleteGrades;
+
+  const hasActions =
+    resultDetail.gradingStatus === 'SUBMITTED' ||
+    (resultDetail.gradingStatus === 'CONFIRMED' && resultDetail.classStatus === 'IN_PROGRESS');
 
   const handleConfirm = async () => {
     await submit(onConfirm, 'Có lỗi xảy ra khi phê duyệt');
@@ -128,9 +139,17 @@ export function ApprovalDetailModal({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <Button type="button" variant="outline" size="sm" onClick={onClose}>
-              Đóng
-            </Button>
+            {hasActions && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onClose}
+                disabled={isConfirming}
+              >
+                Đóng
+              </Button>
+            )}
 
             {resultDetail.gradingStatus === 'SUBMITTED' && (
               <Button
