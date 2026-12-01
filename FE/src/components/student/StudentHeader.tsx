@@ -33,7 +33,7 @@ const navItems: PortalNavItem[] = [
     label: 'Kết quả học tập',
     path: ROUTES.STUDENT.GRADES,
     icon: Award,
-    description: 'Bảng điểm cá nhân, GPA & Tín chỉ',
+    description: 'Bảng điểm & Kết quả học tập (Hệ 10)',
   },
 ];
 

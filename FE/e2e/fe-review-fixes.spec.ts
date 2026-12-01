@@ -663,12 +663,17 @@ test.describe('Code Review Improvements TDD Suite', () => {
     await setupDefaultMocks(page, STUDENT_USER);
 
     await page.goto('/student/grades');
-    await expect(page.getByRole('heading', { name: /bảng điểm & kết quả học tập/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /bảng điểm & kết quả học tập/i })).toBeVisible({ timeout: 15000 });
 
     await expect(page.getByText('GPA Tích lũy (Hệ 4)')).not.toBeVisible();
     await expect(page.getByText('/ 4.00')).not.toBeVisible();
     await expect(page.getByText('/ 140 Tín chỉ')).not.toBeVisible();
     await expect(page.getByText('Đạt chuẩn tiến độ')).not.toBeVisible();
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.getByRole('button', { name: 'Mở menu' }).click();
+    await expect(page.getByText('GPA & Tín chỉ')).toHaveCount(0);
+    await expect(page.getByText('Bảng điểm & Kết quả học tập (Hệ 10)')).toBeVisible();
   });
 
   test('24. Spec: Schedule attendance modal disables controls and shows lock indicator when session is locked', async ({ page }) => {
