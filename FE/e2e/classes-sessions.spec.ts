@@ -237,6 +237,115 @@ test.describe('Classes & Sessions Management Suite', () => {
     expect(putInstructorCalled).toBeTruthy();
   });
 
+  test('Chặn xác nhận phân công nếu giảng viên hiện tại đang tạm ngừng nhận lớp', async ({ page }) => {
+    let submittedInstructorId: number | null = null;
+    await page.route('**/api/v1/classes**', async (route) => {
+      if (route.request().method() === 'GET' && !route.request().url().includes('/sessions')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            items: [
+              {
+                id: 101,
+                classCode: 'INT3110.O21',
+                courseId: 1,
+                courseCode: 'INT3110',
+                courseName: 'Cơ sở dữ liệu nâng cao',
+                semester: 'Học kỳ II (2026 - 2027)',
+                startDate: '2026-02-01',
+                endDate: '2026-06-01',
+                instructorId: 1,
+                instructorName: 'Giảng viên Tạm Ngừng',
+                maxCapacity: 40,
+                enrolledCount: 0,
+                availableSeats: 40,
+                isFull: false,
+                status: 'DRAFT',
+                cancelDeadline: '2026-02-15T23:59:59Z',
+                cancelReason: null,
+                minAttendancePct: 80.0,
+                passScore: 5.0,
+                midtermWeight: 0.3,
+                finalWeight: 0.7,
+                gradingStatus: 'DRAFT',
+              },
+            ],
+            page: 0,
+            size: 20,
+            totalElements: 1,
+            totalPages: 1,
+          }),
+        });
+      } else {
+        await route.fallback();
+      }
+    });
+
+    await page.route('**/api/v1/instructors**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          items: [
+            {
+              id: 1,
+              instructorCode: 'GV001',
+              fullName: 'Giảng viên Tạm Ngừng',
+              department: 'Khoa CNTT',
+              isActive: false,
+            },
+            {
+              id: 2,
+              instructorCode: 'GV002',
+              fullName: 'Trần Thị Active',
+              department: 'Khoa CNTT',
+              isActive: true,
+            },
+          ],
+          page: 0,
+          size: 100,
+          totalElements: 2,
+          totalPages: 1,
+        }),
+      });
+    });
+
+    await page.route('**/api/v1/classes/**/instructor', async (route) => {
+      if (route.request().method() === 'PUT') {
+        submittedInstructorId = route.request().postDataJSON().instructorId;
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            id: 101,
+            classCode: 'INT3110.O21',
+            instructorId: submittedInstructorId,
+            instructorName: 'Trần Thị Active',
+            status: 'DRAFT',
+          }),
+        });
+      } else {
+        await route.fallback();
+      }
+    });
+
+    await page.goto('/admin/classes');
+
+    const assignBtn = page.getByTitle('Phân công giảng viên').first();
+    await expect(assignBtn).toBeVisible({ timeout: 15000 });
+    await assignBtn.click();
+
+    await expect(page.getByText('Tạm ngừng nhận lớp')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Xác nhận phân công' })).toBeDisabled();
+
+    await page.getByText('Trần Thị Active').click();
+    await expect(page.getByRole('button', { name: 'Xác nhận phân công' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Xác nhận phân công' }).click();
+    await expect(page.getByRole('heading', { name: 'Phân công Giảng viên' })).not.toBeVisible();
+    expect(submittedInstructorId).toBe(2);
+  });
+
   test('Thay đổi sĩ số lớp học (PATCH /classes/{id}/capacity)', async ({ page }) => {
     let patchCapacityCalled = false;
     await page.route('**/api/v1/classes/**/capacity', async (route) => {

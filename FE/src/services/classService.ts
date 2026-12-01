@@ -242,7 +242,7 @@ export const classService = {
     return mapToClassOffering(res.data);
   },
 
-  async assignInstructor(classId: string, instructorId: string | null): Promise<ClassOffering> {
+  async assignInstructor(classId: string, instructorId: string): Promise<ClassOffering> {
     if (!instructorId) {
       throw new Error('Vui lòng chọn giảng viên phụ trách');
     }

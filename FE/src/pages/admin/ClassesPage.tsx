@@ -104,7 +104,7 @@ export default function ClassesPage() {
     await mutations.updateClass({ id, payload });
   };
 
-  const handleAssignInstructor = async (classId: string, instructorId: string | null) => {
+  const handleAssignInstructor = async (classId: string, instructorId: string) => {
     await mutations.assignInstructor({ classId, instructorId });
   };
 

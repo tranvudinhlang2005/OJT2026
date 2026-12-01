@@ -11,7 +11,7 @@ interface AssignInstructorModalProps {
   classOffering: ClassOffering | null;
   instructors?: InstructorSummary[];
   onClose: () => void;
-  onSubmit: (classId: string, instructorId: string | null) => Promise<void>;
+  onSubmit: (classId: string, instructorId: string) => Promise<void>;
 }
 
 export function AssignInstructorModal({
@@ -60,10 +60,14 @@ export function AssignInstructorModal({
 
   if (!isOpen || !classOffering) return null;
 
+  const hasValidActiveSelection = qualifiedInstructors.some(
+    (inst) => inst.id === selectedInstructorId && inst.teachingActive
+  );
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedInstructorId) {
-      setError('Vui lòng chọn giảng viên phụ trách');
+    if (!hasValidActiveSelection) {
+      setError('Vui lòng chọn giảng viên đang hoạt động phụ trách');
       return;
     }
     const outcome = await submit(
@@ -164,7 +168,7 @@ export function AssignInstructorModal({
           <Button
             type="submit"
             isLoading={isSubmitting}
-            disabled={!selectedInstructorId || isLoading}
+            disabled={!hasValidActiveSelection || isLoading}
           >
             {isSubmitting ? 'Đang cập nhật...' : 'Xác nhận phân công'}
           </Button>

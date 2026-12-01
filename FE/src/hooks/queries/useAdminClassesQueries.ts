@@ -80,7 +80,7 @@ export function useClassMutations() {
   });
 
   const assignInstructorMutation = useMutation({
-    mutationFn: ({ classId, instructorId }: { classId: string; instructorId: string | null }) =>
+    mutationFn: ({ classId, instructorId }: { classId: string; instructorId: string }) =>
       classService.assignInstructor(classId, instructorId),
     onSuccess: () => {
       toast.success('Phân công giảng viên phụ trách thành công');
