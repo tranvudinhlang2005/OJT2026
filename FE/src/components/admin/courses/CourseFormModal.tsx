@@ -70,9 +70,8 @@ export function CourseFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const weightError = validateGradeWeights(Number(midtermWeight), Number(finalWeight));
-    if (weightError) {
-      setError(weightError);
+    if (validateGradeWeights(Number(midtermWeight), Number(finalWeight))) {
+      setError('Tổng trọng số điểm giữa kỳ và cuối kỳ phải bằng 100% (1.0).');
       return;
     }
 
