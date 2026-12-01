@@ -1,35 +1,34 @@
-interface ClassGradePolicyFieldsProps {
+export interface ClassGradePolicy {
   minAttendancePct: number;
   passScore: number;
   midtermWeight: number;
   finalWeight: number;
 }
 
-export function ClassGradePolicyFields({
-  minAttendancePct,
-  passScore,
-  midtermWeight,
-  finalWeight,
-}: ClassGradePolicyFieldsProps) {
+interface ClassGradePolicyFieldsProps {
+  policy: ClassGradePolicy;
+}
+
+export function ClassGradePolicyFields({ policy }: ClassGradePolicyFieldsProps) {
   const fields = [
     {
       label: 'Chuyên cần tối thiểu (%)',
-      value: minAttendancePct,
+      value: policy.minAttendancePct,
       title: 'Ngưỡng chuyên cần được quy định theo môn học và không thể sửa tại lớp học',
     },
     {
       label: 'Điểm qua môn (Hệ 10)',
-      value: passScore,
+      value: policy.passScore,
       title: 'Điểm qua môn được quy định theo môn học và không thể sửa tại lớp học',
     },
     {
       label: 'Trọng số giữa kỳ (Quy định theo môn)',
-      value: midtermWeight,
+      value: policy.midtermWeight,
       title: 'Trọng số được quy định theo môn học và không thể sửa tại lớp học',
     },
     {
       label: 'Trọng số cuối kỳ (Quy định theo môn)',
-      value: finalWeight,
+      value: policy.finalWeight,
       title: 'Trọng số được quy định theo môn học và không thể sửa tại lớp học',
     },
   ];

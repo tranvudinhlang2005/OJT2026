@@ -8,7 +8,7 @@ import type {
   UpdateClassPayload,
 } from '@/types/classOffering';
 import { validateClassDates } from '@/utils/validation';
-import { ClassGradePolicyFields } from './form/ClassGradePolicyFields';
+import { ClassGradePolicyFields, type ClassGradePolicy } from './form/ClassGradePolicyFields';
 import { Modal, FormErrorBanner } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { useFormSubmit } from '@/hooks/useFormSubmit';
@@ -75,10 +75,6 @@ function ClassFormModalContent({
   const [cancelDeadline, setCancelDeadline] = useState(
     classOffering?.cancelDeadline ? classOffering.cancelDeadline.split('T')[0] : ''
   );
-  const [minAttendancePct, setMinAttendancePct] = useState(classOffering?.minAttendancePct ?? 80.0);
-  const [passScore, setPassScore] = useState(classOffering?.passScore ?? 5.0);
-  const [midtermWeight, setMidtermWeight] = useState(classOffering?.midtermWeight ?? 0.3);
-  const [finalWeight, setFinalWeight] = useState(classOffering?.finalWeight ?? 0.7);
 
   const { isSubmitting, error, fieldErrors, setError, setFieldErrors, reset, submit } =
     useFormSubmit();
@@ -87,10 +83,6 @@ function ClassFormModalContent({
     if (isEdit || !courseId) return;
     const selected = courses.find((c) => c.id === courseId);
     if (!selected) return;
-    setPassScore(selected.passScore ?? 5.0);
-    setMinAttendancePct(selected.minAttendancePct ?? 80.0);
-    setMidtermWeight(selected.midtermWeight ?? 0.3);
-    setFinalWeight(selected.finalWeight ?? 0.7);
     setClassCode((prev) => prev || `${selected.code}.O21`);
   }, [isEdit, courseId, courses]);
 
@@ -110,6 +102,12 @@ function ClassFormModalContent({
   };
 
   const selectedCourse = courses.find((c) => c.id === courseId);
+  const gradePolicy: ClassGradePolicy = {
+    minAttendancePct: classOffering?.minAttendancePct ?? selectedCourse?.minAttendancePct ?? 80.0,
+    passScore: classOffering?.passScore ?? selectedCourse?.passScore ?? 5.0,
+    midtermWeight: classOffering?.midtermWeight ?? selectedCourse?.midtermWeight ?? 0.3,
+    finalWeight: classOffering?.finalWeight ?? selectedCourse?.finalWeight ?? 0.7,
+  };
   const qualifiedInstructors = instructors.filter(
     (inst) =>
       inst.teachingActive &&
@@ -451,12 +449,7 @@ function ClassFormModalContent({
           )}
         </div>
 
-        <ClassGradePolicyFields
-          minAttendancePct={minAttendancePct}
-          passScore={passScore}
-          midtermWeight={midtermWeight}
-          finalWeight={finalWeight}
-        />
+        <ClassGradePolicyFields policy={gradePolicy} />
 
         <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
           <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>

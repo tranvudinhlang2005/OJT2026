@@ -21,23 +21,136 @@ test.describe('Classes & Sessions Management Suite', () => {
     await expect(page.getByText('35 / 40').first()).toBeVisible();
   });
 
-  test('Mở modal tạo lớp học và tự động nạp chính sách điểm chỉ đọc theo môn học', async ({ page }) => {
+  test('Mở modal tạo/sửa lớp học và tự động nạp chính sách điểm chỉ đọc theo môn học', async ({ page }) => {
+    await page.route('**/api/v1/courses**', async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            items: [
+              {
+                id: 1,
+                code: 'INT3110',
+                name: 'Cơ sở dữ liệu nâng cao',
+                credits: 3,
+                durationHours: 45,
+                minAttendancePct: 80.0,
+                passScore: 5.0,
+                midtermWeight: 0.3,
+                finalWeight: 0.7,
+                isActive: true,
+              },
+              {
+                id: 2,
+                code: 'INT3306',
+                name: 'Phát triển ứng dụng Web',
+                credits: 3,
+                durationHours: 45,
+                minAttendancePct: 75.0,
+                passScore: 6.5,
+                midtermWeight: 0.4,
+                finalWeight: 0.6,
+                isActive: true,
+              },
+            ],
+            page: 0,
+            size: 100,
+            totalElements: 2,
+            totalPages: 1,
+          }),
+        });
+      } else {
+        await route.fallback();
+      }
+    });
+
+    await page.route('**/api/v1/classes**', async (route) => {
+      if (route.request().method() === 'GET' && !route.request().url().includes('/sessions')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            items: [
+              {
+                id: 101,
+                classCode: 'INT3110.O21',
+                courseId: 1,
+                courseCode: 'INT3110',
+                courseName: 'Cơ sở dữ liệu nâng cao',
+                semester: 'Học kỳ II (2026 - 2027)',
+                startDate: '2026-02-01',
+                endDate: '2026-06-01',
+                instructorId: null,
+                instructorName: null,
+                maxCapacity: 40,
+                enrolledCount: 0,
+                availableSeats: 40,
+                isFull: false,
+                status: 'DRAFT',
+                cancelDeadline: '2026-02-15T23:59:59Z',
+                cancelReason: null,
+                minAttendancePct: 85.0,
+                passScore: 5.5,
+                midtermWeight: 0.35,
+                finalWeight: 0.65,
+                gradingStatus: 'DRAFT',
+              },
+            ],
+            page: 0,
+            size: 20,
+            totalElements: 1,
+            totalPages: 1,
+          }),
+        });
+      } else {
+        await route.fallback();
+      }
+    });
+
     await page.goto('/admin/classes');
 
-    await page.getByRole('button', { name: 'Tạo lớp học mới' }).click();
+    const createBtn = page.getByRole('button', { name: 'Tạo lớp học mới' });
+    await expect(createBtn).toBeVisible({ timeout: 15000 });
+    await createBtn.click();
     await expect(page.getByText('Tạo lớp học phần mới')).toBeVisible();
+
+    const policyHeading = page.getByRole('heading', { name: 'Quy tắc đánh giá & Điểm số' });
+    const policyInputs = policyHeading.locator('..').locator('input[type="number"]');
 
     const courseSelect = page.locator('form select').first();
     await courseSelect.selectOption('1');
-
     await expect(page.locator('input[value*="INT3110"]')).toBeVisible();
-    const policyInputs = page.locator('form div.bg-slate-50 input[type="number"]');
     await expect(policyInputs).toHaveCount(4);
     for (let i = 0; i < 4; i++) {
       await expect(policyInputs.nth(i)).toBeDisabled();
     }
     await expect(policyInputs.nth(0)).toHaveValue('80');
     await expect(policyInputs.nth(1)).toHaveValue('5');
+    await expect(policyInputs.nth(2)).toHaveValue('0.3');
+    await expect(policyInputs.nth(3)).toHaveValue('0.7');
+
+    await courseSelect.selectOption('2');
+    for (let i = 0; i < 4; i++) {
+      await expect(policyInputs.nth(i)).toBeDisabled();
+    }
+    await expect(policyInputs.nth(0)).toHaveValue('75');
+    await expect(policyInputs.nth(1)).toHaveValue('6.5');
+    await expect(policyInputs.nth(2)).toHaveValue('0.4');
+    await expect(policyInputs.nth(3)).toHaveValue('0.6');
+
+    await page.getByRole('button', { name: 'Hủy bỏ' }).click();
+
+    await page.getByTitle('Sửa thông tin lớp').first().click();
+    await expect(page.getByText(/Chỉnh sửa lớp INT3110\.O21/i)).toBeVisible();
+    await expect(policyInputs).toHaveCount(4);
+    for (let i = 0; i < 4; i++) {
+      await expect(policyInputs.nth(i)).toBeDisabled();
+    }
+    await expect(policyInputs.nth(0)).toHaveValue('85');
+    await expect(policyInputs.nth(1)).toHaveValue('5.5');
+    await expect(policyInputs.nth(2)).toHaveValue('0.35');
+    await expect(policyInputs.nth(3)).toHaveValue('0.65');
   });
 
   test('Gán giảng viên cho lớp học (PUT /classes/{id}/instructor)', async ({ page }) => {
