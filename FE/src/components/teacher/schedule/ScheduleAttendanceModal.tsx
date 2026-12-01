@@ -52,8 +52,8 @@ export function ScheduleAttendanceModal({
             <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200">
               <Lock className="h-3 w-3" />
               {selectedSession.lockedAt
-                ? `Đã khóa điểm danh lúc ${formatDateTime(selectedSession.lockedAt)}`
-                : 'Đã khóa điểm danh'}
+                ? `Đã khóa lúc ${formatDateTime(selectedSession.lockedAt)}`
+                : 'Đã khóa'}
             </span>
           )}
         </div>

@@ -125,22 +125,23 @@ export async function fetchTeacherScheduleSessions(
             : undefined;
           if (!matched) return sess;
           const isLocked = Boolean(matched.attendanceLocked);
-          let isCompleted = isLocked;
+          let attendanceStatus: TeachingSession['attendanceStatus'] = isLocked
+            ? 'completed'
+            : 'in_progress';
           if (!isLocked) {
             try {
               const sheet = await attendanceService.getAttendance(matched.id);
-              isCompleted = hasSavedAttendanceMarks(sheet);
+              attendanceStatus = hasSavedAttendanceMarks(sheet) ? 'completed' : 'in_progress';
             } catch {
               hadAttendanceLoadError = true;
+              attendanceStatus = 'unknown';
             }
           }
           return {
             ...sess,
             id: matched.id,
             attendanceLocked: isLocked,
-            attendanceStatus: (isCompleted ? 'completed' : 'in_progress') as
-              | 'completed'
-              | 'in_progress',
+            attendanceStatus,
           };
         })
       );

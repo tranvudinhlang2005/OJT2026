@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { formatDate, getTodayVietnamIsoDate, getDayOfWeekFromIsoDate } from './dateFormat';
+import {
+  formatDate,
+  formatDateTime,
+  getTodayVietnamIsoDate,
+  getDayOfWeekFromIsoDate,
+} from './dateFormat';
 
 describe('formatDate', () => {
   it('returns empty string for null or undefined', () => {
@@ -29,5 +34,17 @@ describe('getDayOfWeekFromIsoDate', () => {
   it('returns the exact day of week for YYYY-MM-DD regardless of local timezone', () => {
     expect(getDayOfWeekFromIsoDate('2026-11-25')).toBe(3);
     expect(getDayOfWeekFromIsoDate('2026-11-29')).toBe(0);
+  });
+});
+
+describe('formatDateTime', () => {
+  it('returns empty string for null or undefined', () => {
+    expect(formatDateTime(null)).toBe('');
+    expect(formatDateTime(undefined)).toBe('');
+  });
+
+  it('formats UTC ISO timestamps in GMT+7 including midnight rollover', () => {
+    expect(formatDateTime('2026-11-24T18:30:00.000Z')).toBe('25/11/2026 01:30');
+    expect(formatDateTime('2026-10-15T02:05:00.000Z')).toBe('15/10/2026 09:05');
   });
 });

@@ -264,34 +264,6 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
     return true;
   }, [students, toast]);
 
-  const syncLatestSheetOnConflict = useCallback(
-    async (sessionIdParam: string, warningMessage: string): Promise<boolean> => {
-      try {
-        const latestSheet = await attendanceService.getAttendance(sessionIdParam);
-        if (latestSheet) {
-          setSessionVersion(latestSheet.version);
-          if (latestSheet.items && latestSheet.items.length > 0) {
-            dispatch({
-              type: 'SET_STUDENTS',
-              payload: latestSheet.items.map((it) => ({
-                id: String(it.studentId),
-                name: it.fullName,
-                code: it.studentCode,
-                status: (it.status ? it.status.toLowerCase() : 'present') as AttendanceStatus,
-                remarks: it.remarks || '',
-              })),
-            });
-          }
-        }
-        toast.warning(warningMessage);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [toast]
-  );
-
   const buildPayloadItems = useCallback(
     () =>
       students.map((s) => ({
@@ -322,29 +294,15 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
         type: 'SAVE_ATTENDANCE',
         payload: { sessionId: selectedSession.id, attendanceLocked: false },
       });
-      queryClient.setQueriesData<TeachingSession[]>(
-        { queryKey: ['teacher', 'schedule'] },
-        (cached) =>
-          cached?.map((s) =>
-            s.id === selectedSession.id
-              ? { ...s, attendanceStatus: 'completed', attendanceLocked: false }
-              : s
-          )
-      );
+      await queryClient.invalidateQueries({ queryKey: ['teacher', 'schedule'] });
       toast.success(
         `Đã lưu dữ liệu điểm danh thành công! (${presentCount} có mặt, ${lateCount} muộn, ${absentCount} vắng)`
       );
     } catch (err: unknown) {
       if (isAttendanceConflict(err)) {
-        const handled = await syncLatestSheetOnConflict(
-          sessionIdParam,
+        toast.warning(
           'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang để cập nhật dữ liệu mới nhất.'
         );
-        if (!handled) {
-          toast.warning(
-            'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang để cập nhật dữ liệu mới nhất.'
-          );
-        }
         return;
       }
       toast.error(getApiErrorMessage(err, 'Có lỗi khi lưu dữ liệu điểm danh về hệ thống.'));
@@ -357,7 +315,6 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
     sessionVersion,
     validateStudentsForSubmission,
     buildPayloadItems,
-    syncLatestSheetOnConflict,
     queryClient,
     toast,
   ]);
@@ -383,32 +340,24 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
         buildPayloadItems()
       );
       await attendanceService.lockAttendance(sessionIdParam);
+      const lockedSheet = await attendanceService.getAttendance(sessionIdParam).catch(() => null);
+      const lockedAt = lockedSheet?.lockedAt ?? new Date().toISOString();
       dispatch({
         type: 'SAVE_ATTENDANCE',
-        payload: { sessionId: selectedSession.id, attendanceLocked: true },
+        payload: {
+          sessionId: selectedSession.id,
+          attendanceLocked: true,
+          lockedAt,
+          keepModalOpen: true,
+        },
       });
-      queryClient.setQueriesData<TeachingSession[]>(
-        { queryKey: ['teacher', 'schedule'] },
-        (cached) =>
-          cached?.map((s) =>
-            s.id === selectedSession.id
-              ? { ...s, attendanceStatus: 'completed', attendanceLocked: true }
-              : s
-          )
-      );
+      await queryClient.invalidateQueries({ queryKey: ['teacher', 'schedule'] });
       toast.success('Đã lưu và khóa điểm danh buổi học thành công!');
-      closeAttendance();
     } catch (err: unknown) {
       if (isAttendanceConflict(err)) {
-        const handled = await syncLatestSheetOnConflict(
-          sessionIdParam,
+        toast.warning(
           'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang trước khi khóa.'
         );
-        if (!handled) {
-          toast.warning(
-            'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang trước khi khóa.'
-          );
-        }
         return;
       }
       toast.error(getApiErrorMessage(err, 'Có lỗi khi khóa điểm danh buổi học.'));
@@ -420,8 +369,6 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
     sessionVersion,
     validateStudentsForSubmission,
     buildPayloadItems,
-    syncLatestSheetOnConflict,
-    closeAttendance,
     queryClient,
     toast,
   ]);

@@ -225,6 +225,6 @@ describe('fetchTeacherScheduleSessions', () => {
       onAttendanceLoadWarning
     );
     expect(onAttendanceLoadWarning).toHaveBeenCalledTimes(1);
-    expect(sessions[0].attendanceStatus).toBe('in_progress');
+    expect(sessions[0].attendanceStatus).toBe('unknown');
   });
 });

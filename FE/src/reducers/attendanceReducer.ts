@@ -17,7 +17,7 @@ export interface TeachingSession {
   time: string;
   sessionIndex: number;
   totalSessions: number;
-  attendanceStatus: 'completed' | 'pending' | 'in_progress';
+  attendanceStatus: 'completed' | 'pending' | 'in_progress' | 'unknown';
   studentsCount?: number;
   topic?: string;
   attendanceLocked?: boolean;
@@ -37,7 +37,15 @@ export type ScheduleAction =
   | { type: 'SET_STUDENT_STATUS'; payload: { studentId: string; status: AttendanceStatus } }
   | { type: 'SET_STUDENT_REMARKS'; payload: { studentId: string; remarks: string } }
   | { type: 'MARK_ALL_PRESENT' }
-  | { type: 'SAVE_ATTENDANCE'; payload: { sessionId: string; attendanceLocked?: boolean } }
+  | {
+      type: 'SAVE_ATTENDANCE';
+      payload: {
+        sessionId: string;
+        attendanceLocked?: boolean;
+        lockedAt?: string | null;
+        keepModalOpen?: boolean;
+      };
+    }
   | { type: 'UPDATE_SESSION'; payload: { targetId: string; updatedSession: Partial<TeachingSession> } }
   | { type: 'SET_STUDENTS'; payload: StudentAttendanceRecord[] }
   | { type: 'SET_SESSIONS'; payload: TeachingSession[] };
@@ -94,7 +102,9 @@ export function scheduleReducer(state: ScheduleState, action: ScheduleAction): S
         })),
       };
 
-    case 'SAVE_ATTENDANCE':
+    case 'SAVE_ATTENDANCE': {
+      const nextLockedAt = action.payload.lockedAt;
+      const keepModalOpen = Boolean(action.payload.keepModalOpen);
       return {
         ...state,
         sessions: state.sessions.map((session) => {
@@ -114,12 +124,26 @@ export function scheduleReducer(state: ScheduleState, action: ScheduleAction): S
               id: action.payload.sessionId || session.id,
               attendanceStatus: 'completed',
               attendanceLocked: action.payload.attendanceLocked ?? session.attendanceLocked ?? false,
+              lockedAt: nextLockedAt !== undefined ? nextLockedAt : session.lockedAt,
             };
           }
           return session;
         }),
-        isModalOpen: false,
+        selectedSession:
+          keepModalOpen && state.selectedSession
+            ? {
+                ...state.selectedSession,
+                id: action.payload.sessionId || state.selectedSession.id,
+                attendanceStatus: 'completed',
+                attendanceLocked:
+                  action.payload.attendanceLocked ?? state.selectedSession.attendanceLocked ?? false,
+                lockedAt:
+                  nextLockedAt !== undefined ? nextLockedAt : state.selectedSession.lockedAt,
+              }
+            : state.selectedSession,
+        isModalOpen: keepModalOpen ? state.isModalOpen : false,
       };
+    }
 
     case 'UPDATE_SESSION':
       return {
