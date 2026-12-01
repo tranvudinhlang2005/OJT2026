@@ -143,19 +143,71 @@ test.describe('Authentication & Authorization Suite', () => {
   });
 
   test('Chờ xác thực phiên tại trang chủ / rồi điều hướng đúng cổng vai trò', async ({ page }) => {
-    await setupDefaultMocks(page, STUDENT_USER);
-    await page.route('**/api/v1/auth/me', async (route) => {
-      await new Promise((r) => setTimeout(r, 150));
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(STUDENT_USER),
+    const roleCases = [
+      {
+        user: ADMIN_USER,
+        expectedUrl: /\/admin/,
+        expectedHeading: /Tổng quan hệ thống/i,
+      },
+      {
+        user: INSTRUCTOR_USER,
+        expectedUrl: /\/teacher\/schedule/,
+        expectedHeading: 'Lịch giảng dạy & Điểm danh',
+      },
+      {
+        user: STUDENT_USER,
+        expectedUrl: /\/student\/schedule/,
+        expectedHeading: 'Thời khóa biểu cá nhân',
+      },
+    ];
+
+    for (const roleCase of roleCases) {
+      let releaseMe!: () => void;
+      const meGate = new Promise<void>((resolve) => {
+        releaseMe = resolve;
       });
+
+      await setupDefaultMocks(page, roleCase.user);
+      await page.route('**/api/v1/auth/me', async (route) => {
+        await meGate;
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(roleCase.user),
+        });
+      });
+
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await expect(page.getByText('Đang xác thực quyền truy cập...')).toBeVisible({ timeout: 15000 });
+      await expect(page).toHaveURL(/\/$/);
+
+      releaseMe();
+
+      await expect(page).toHaveURL(roleCase.expectedUrl, { timeout: 15000 });
+      await expect(page.getByRole('heading', { name: roleCase.expectedHeading })).toBeVisible({
+        timeout: 15000,
+      });
+    }
+  });
+
+  test('Chờ xác thực phiên tại trang chủ / rồi chuyển về /login khi chưa đăng nhập', async ({ page }) => {
+    let releaseMe!: () => void;
+    const meGate = new Promise<void>((resolve) => {
+      releaseMe = resolve;
     });
 
-    await page.goto('/');
+    await setupDefaultMocks(page);
+    await page.route('**/api/v1/auth/me', async (route) => {
+      await meGate;
+      await route.fulfill({ status: 401 });
+    });
 
-    await expect(page).toHaveURL(/\/student\/schedule/);
-    await expect(page.getByRole('heading', { name: 'Thời khóa biểu cá nhân' })).toBeVisible();
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Đang xác thực quyền truy cập...')).toBeVisible({ timeout: 15000 });
+
+    releaseMe();
+
+    await expect(page).toHaveURL(/\/login/, { timeout: 15000 });
+    await expect(page.getByRole('button', { name: 'Đăng nhập vào hệ thống' })).toBeVisible();
   });
 });
