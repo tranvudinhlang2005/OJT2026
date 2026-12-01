@@ -12,7 +12,7 @@ export interface TeachableCourseItem {
   name: string;
 }
 
-export interface InstructorProfile {
+export interface ManagedInstructorProfile {
   id?: string;
   instructorCode: string;
   department: string;
@@ -21,7 +21,7 @@ export interface InstructorProfile {
   teachableCourses?: TeachableCourseItem[];
 }
 
-export interface StudentProfile {
+export interface ManagedStudentProfile {
   id?: string;
   studentCode: string;
   dateOfBirth?: string;
@@ -41,8 +41,8 @@ export interface ManagedUser {
   createdAt: string;
   updatedAt?: string;
 
-  instructorProfile?: InstructorProfile;
-  studentProfile?: StudentProfile;
+  instructorProfile?: ManagedInstructorProfile;
+  studentProfile?: ManagedStudentProfile;
 }
 
 export interface UserFilter {

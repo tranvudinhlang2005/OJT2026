@@ -3,8 +3,6 @@ import { normalizePageRequest, toPageResult } from './apiUtils';
 import { LOOKUP_PAGE_SIZE, type PageRequest, type PageResult } from '../types/pagination';
 import type { StudentProfile, StudentEnrollment, StudentResult } from '../types/student';
 
-export type { StudentProfile, StudentEnrollment, StudentResult };
-
 interface PageResponse<T> {
   items: T[];
   page: number;
