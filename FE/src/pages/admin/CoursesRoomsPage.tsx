@@ -14,8 +14,7 @@ import { roomService } from '../../services/roomService';
 import type { CourseItem, CourseFilter } from '../../types/course';
 import type { RoomItem, RoomFilter } from '../../types/room';
 import { CourseTable } from '../../components/admin/courses/CourseTable';
-import { CreateCourseModal } from '../../components/admin/courses/CreateCourseModal';
-import { EditCourseModal } from '../../components/admin/courses/EditCourseModal';
+import { CourseFormModal } from '../../components/admin/courses/CourseFormModal';
 import { RoomTable } from '../../components/admin/rooms/RoomTable';
 import { RoomFormModal } from '../../components/admin/rooms/RoomFormModal';
 import { useAuth } from '../../contexts/AuthContext';
@@ -285,19 +284,17 @@ export default function CoursesRoomsPage() {
         />
       )}
 
-      <CreateCourseModal
-        isOpen={isCreateCourseOpen}
-        onClose={() => setIsCreateCourseOpen(false)}
-        onSubmit={async (payload) => {
+      <CourseFormModal
+        isOpen={isCreateCourseOpen || Boolean(editingCourse)}
+        course={editingCourse}
+        onClose={() => {
+          setIsCreateCourseOpen(false);
+          setEditingCourse(null);
+        }}
+        onCreate={async (payload) => {
           await courseMutations.createCourse(payload);
         }}
-      />
-
-      <EditCourseModal
-        isOpen={!!editingCourse}
-        course={editingCourse}
-        onClose={() => setEditingCourse(null)}
-        onSubmit={async (id, payload) => {
+        onUpdate={async (id, payload) => {
           await courseMutations.updateCourse({ id, payload });
         }}
       />
