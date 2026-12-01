@@ -9,9 +9,10 @@ import type {
 } from '../../../types/user';
 import { validateCreateUserInput } from '../../../utils/validation';
 import { getTodayVietnamIsoDate } from '../../../utils/dateFormat';
-import { Modal, FormErrorBanner } from '../../ui/Modal';
+import { Modal, FormErrorBanner, formInputClassName } from '../../ui/Modal';
 import { Button } from '../../ui/Button';
 import { useFormSubmit } from '../../../hooks/useFormSubmit';
+import { STUDENT_STATUS_LABELS, USER_ROLE_LABELS } from '../../../constants/status';
 
 interface UserFormModalProps {
   isOpen: boolean;
@@ -19,14 +20,6 @@ interface UserFormModalProps {
   onClose: () => void;
   onCreate: (payload: CreateUserPayload) => Promise<void>;
   onUpdate: (id: string, payload: UpdateUserPayload) => Promise<void>;
-}
-
-function inputClass(hasError?: boolean, extra = ''): string {
-  return `w-full rounded-lg border p-2 text-sm text-slate-800 focus:outline-none focus:ring-1 ${extra} ${
-    hasError
-      ? 'border-rose-400 bg-rose-50/30 text-rose-900 focus:border-rose-500 focus:ring-rose-500'
-      : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500'
-  }`;
 }
 
 export const UserFormModal: React.FC<UserFormModalProps> = ({
@@ -178,8 +171,6 @@ const UserFormModalContent: React.FC<{
       onClose();
     } else if (outcome.fieldErrors && Object.keys(outcome.fieldErrors).length > 0) {
       setError(outcome.error && !outcome.error.includes('chưa hợp lệ') ? outcome.error : null);
-    } else if (outcome.error) {
-      setError(outcome.error);
     }
   };
 
@@ -213,7 +204,9 @@ const UserFormModalContent: React.FC<{
             </div>
             <div>
               <span className="text-slate-400 block">Vai trò:</span>
-              <span className="font-semibold text-slate-800">{user.role}</span>
+              <span className="font-semibold text-slate-800">
+                {USER_ROLE_LABELS[user.role] || user.role}
+              </span>
             </div>
             <div>
               <span className="text-slate-400 block">Trạng thái:</span>
@@ -263,7 +256,7 @@ const UserFormModalContent: React.FC<{
                   clearFieldError('username');
                 }}
                 placeholder="VD: nam_nguyen"
-                className={inputClass(Boolean(fieldErrors.username))}
+                className={formInputClassName(Boolean(fieldErrors.username))}
               />
               {fieldErrors.username && (
                 <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.username}</p>
@@ -284,7 +277,7 @@ const UserFormModalContent: React.FC<{
                 clearFieldError('fullName');
               }}
               placeholder="VD: Nguyễn Văn Nam"
-              className={inputClass(Boolean(fieldErrors.fullName), isEdit ? 'p-2.5' : '')}
+              className={formInputClassName(Boolean(fieldErrors.fullName), isEdit ? 'p-2.5' : '')}
             />
             {fieldErrors.fullName && (
               <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.fullName}</p>
@@ -306,7 +299,7 @@ const UserFormModalContent: React.FC<{
                 clearFieldError('email');
               }}
               placeholder="VD: nam@edu.vn"
-              className={inputClass(Boolean(fieldErrors.email), isEdit ? 'p-2.5' : '')}
+              className={formInputClassName(Boolean(fieldErrors.email), isEdit ? 'p-2.5' : '')}
             />
             {fieldErrors.email && (
               <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.email}</p>
@@ -327,7 +320,7 @@ const UserFormModalContent: React.FC<{
                   clearFieldError('password');
                 }}
                 placeholder="VD: Password@123"
-                className={inputClass(Boolean(fieldErrors.password), 'font-mono')}
+                className={formInputClassName(Boolean(fieldErrors.password), 'font-mono')}
               />
               {fieldErrors.password && (
                 <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.password}</p>
@@ -358,7 +351,7 @@ const UserFormModalContent: React.FC<{
                       clearFieldError('studentCode');
                     }}
                     placeholder="VD: SE170123"
-                    className={inputClass(Boolean(fieldErrors.studentCode), 'bg-white')}
+                    className={formInputClassName(Boolean(fieldErrors.studentCode), 'bg-white')}
                   />
                   {fieldErrors.studentCode && (
                     <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.studentCode}</p>
@@ -372,7 +365,7 @@ const UserFormModalContent: React.FC<{
                   value={homeroomClass}
                   onChange={(e) => setHomeroomClass(e.target.value)}
                   placeholder={isEdit ? undefined : 'VD: K17-SE01'}
-                  className={inputClass(false, 'bg-white')}
+                  className={formInputClassName(false, 'bg-white')}
                 />
               </div>
               <div>
@@ -384,7 +377,7 @@ const UserFormModalContent: React.FC<{
                     setDateOfBirth(e.target.value);
                     clearFieldError('dateOfBirth');
                   }}
-                  className={inputClass(Boolean(fieldErrors.dateOfBirth), 'bg-white')}
+                  className={formInputClassName(Boolean(fieldErrors.dateOfBirth), 'bg-white')}
                 />
                 {fieldErrors.dateOfBirth && (
                   <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.dateOfBirth}</p>
@@ -399,9 +392,9 @@ const UserFormModalContent: React.FC<{
                   onChange={(e) => setStudentStatus(e.target.value as StudentStatus)}
                   className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-800"
                 >
-                  <option value="ACTIVE">ACTIVE - Đang học bình thường</option>
-                  <option value="SUSPENDED">SUSPENDED - Tạm ngưng học vụ</option>
-                  <option value="INACTIVE">INACTIVE - Đã thôi học / Nghỉ học</option>
+                  <option value="ACTIVE">{STUDENT_STATUS_LABELS.ACTIVE}</option>
+                  <option value="SUSPENDED">{STUDENT_STATUS_LABELS.SUSPENDED}</option>
+                  <option value="INACTIVE">{STUDENT_STATUS_LABELS.INACTIVE}</option>
                 </select>
               </div>
             )}
@@ -430,7 +423,7 @@ const UserFormModalContent: React.FC<{
                       clearFieldError('instructorCode');
                     }}
                     placeholder="VD: GV004"
-                    className={inputClass(Boolean(fieldErrors.instructorCode), 'bg-white')}
+                    className={formInputClassName(Boolean(fieldErrors.instructorCode), 'bg-white')}
                   />
                   {fieldErrors.instructorCode && (
                     <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.instructorCode}</p>
@@ -444,7 +437,7 @@ const UserFormModalContent: React.FC<{
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                   placeholder={isEdit ? undefined : 'VD: Công nghệ thông tin'}
-                  className={inputClass(false, 'bg-white')}
+                  className={formInputClassName(false, 'bg-white')}
                 />
               </div>
               <div>
@@ -457,7 +450,7 @@ const UserFormModalContent: React.FC<{
                     clearFieldError('phone');
                   }}
                   placeholder={isEdit ? undefined : 'VD: 0912345678'}
-                  className={inputClass(Boolean(fieldErrors.phone), 'bg-white')}
+                  className={formInputClassName(Boolean(fieldErrors.phone), 'bg-white')}
                 />
                 {fieldErrors.phone && (
                   <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.phone}</p>

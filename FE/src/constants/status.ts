@@ -62,3 +62,16 @@ export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatusType, string> = {
   CANCELLED: 'Đã hủy',
   COMPLETED: 'Đã hoàn thành',
 };
+
+export const USER_ROLE_LABELS: Record<string, string> = {
+  ADMIN: 'Quản trị viên',
+  MANAGER: 'Quản lý đào tạo',
+  INSTRUCTOR: 'Giảng viên',
+  STUDENT: 'Học viên',
+};
+
+export const STUDENT_STATUS_LABELS: Record<string, string> = {
+  ACTIVE: 'Đang học bình thường',
+  SUSPENDED: 'Tạm ngưng học vụ',
+  INACTIVE: 'Đã thôi học / Nghỉ học',
+};

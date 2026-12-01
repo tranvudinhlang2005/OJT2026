@@ -9,7 +9,6 @@ import { useFormSubmit } from '../../../hooks/useFormSubmit';
 interface AssignInstructorModalProps {
   isOpen: boolean;
   classOffering: ClassOffering | null;
-  instructors?: InstructorSummary[];
   onClose: () => void;
   onSubmit: (classId: string, instructorId: string) => Promise<void>;
 }

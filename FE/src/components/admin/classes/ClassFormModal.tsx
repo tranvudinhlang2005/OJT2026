@@ -9,7 +9,7 @@ import type {
 } from '@/types/classOffering';
 import { validateClassDates } from '@/utils/validation';
 import { ClassGradePolicyFields, type ClassGradePolicy } from './form/ClassGradePolicyFields';
-import { Modal, FormErrorBanner } from '@/components/ui/Modal';
+import { Modal, FormErrorBanner, formInputClassName } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { useFormSubmit } from '@/hooks/useFormSubmit';
 
@@ -21,14 +21,6 @@ interface ClassFormModalProps {
   onClose: () => void;
   onCreate: (payload: CreateClassPayload) => Promise<void>;
   onUpdate: (id: string, payload: UpdateClassPayload) => Promise<void>;
-}
-
-function fieldClassName(hasError: boolean, extra = ''): string {
-  return `w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-1 ${extra} ${
-    hasError
-      ? 'border-rose-400 bg-rose-50/30 text-rose-900 focus:border-rose-500 focus:ring-rose-500'
-      : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500'
-  }`;
 }
 
 export function ClassFormModal({
@@ -178,10 +170,50 @@ function ClassFormModalContent({
 
     if (outcome.ok) {
       onClose();
-    } else if (outcome.error) {
-      setError(outcome.error);
     }
   };
+
+  const semesterField = (
+    <div>
+      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+        Học kỳ áp dụng <span className="text-rose-500">*</span>
+      </label>
+      <input
+        type="text"
+        required
+        value={semester}
+        onChange={(e) => {
+          setSemester(e.target.value);
+          clearFieldError('semester');
+        }}
+        className={formInputClassName(Boolean(fieldErrors.semester), 'px-3')}
+      />
+      {fieldErrors.semester && (
+        <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.semester}</p>
+      )}
+    </div>
+  );
+
+  const cancelDeadlineField = (
+    <div>
+      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+        Hạn chót hủy đăng ký <span className="text-rose-500">*</span>
+      </label>
+      <input
+        type="date"
+        required
+        value={cancelDeadline}
+        onChange={(e) => {
+          setCancelDeadline(e.target.value);
+          clearFieldError('cancelDeadline');
+        }}
+        className={formInputClassName(Boolean(fieldErrors.cancelDeadline), 'px-3')}
+      />
+      {fieldErrors.cancelDeadline && (
+        <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.cancelDeadline}</p>
+      )}
+    </div>
+  );
 
   return (
     <Modal
@@ -229,7 +261,7 @@ function ClassFormModalContent({
                   setCourseId(e.target.value);
                   clearFieldError('courseId');
                 }}
-                className={fieldClassName(Boolean(fieldErrors.courseId))}
+                className={formInputClassName(Boolean(fieldErrors.courseId))}
               >
                 <option value="">-- Chọn môn học --</option>
                 {courses.map((c) => (
@@ -257,56 +289,18 @@ function ClassFormModalContent({
                 setClassCode(e.target.value);
                 clearFieldError('classCode');
               }}
-              className={fieldClassName(Boolean(fieldErrors.classCode), 'uppercase')}
+              className={formInputClassName(Boolean(fieldErrors.classCode), 'uppercase')}
             />
             {fieldErrors.classCode && (
               <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.classCode}</p>
             )}
           </div>
 
-          {isEdit && (
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Học kỳ áp dụng <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={semester}
-                onChange={(e) => {
-                  setSemester(e.target.value);
-                  clearFieldError('semester');
-                }}
-                className={fieldClassName(Boolean(fieldErrors.semester))}
-              />
-              {fieldErrors.semester && (
-                <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.semester}</p>
-              )}
-            </div>
-          )}
+          {isEdit && semesterField}
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {!isEdit && (
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Học kỳ áp dụng <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={semester}
-                onChange={(e) => {
-                  setSemester(e.target.value);
-                  clearFieldError('semester');
-                }}
-                className={fieldClassName(Boolean(fieldErrors.semester))}
-              />
-              {fieldErrors.semester && (
-                <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.semester}</p>
-              )}
-            </div>
-          )}
+          {!isEdit && semesterField}
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
@@ -323,7 +317,7 @@ function ClassFormModalContent({
                 setMaxCapacity(Number(e.target.value));
                 clearFieldError('maxCapacity');
               }}
-              className={fieldClassName(Boolean(fieldErrors.maxCapacity))}
+              className={formInputClassName(Boolean(fieldErrors.maxCapacity))}
             />
             {fieldErrors.maxCapacity && (
               <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.maxCapacity}</p>
@@ -335,28 +329,7 @@ function ClassFormModalContent({
             )}
           </div>
 
-          {isEdit && (
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Hạn chót hủy đăng ký <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="date"
-                required
-                value={cancelDeadline}
-                onChange={(e) => {
-                  setCancelDeadline(e.target.value);
-                  clearFieldError('cancelDeadline');
-                }}
-                className={fieldClassName(Boolean(fieldErrors.cancelDeadline))}
-              />
-              {fieldErrors.cancelDeadline && (
-                <p className="mt-1 text-xs font-medium text-rose-600">
-                  {fieldErrors.cancelDeadline}
-                </p>
-              )}
-            </div>
-          )}
+          {isEdit && cancelDeadlineField}
         </div>
 
         {!isEdit && (
@@ -371,7 +344,7 @@ function ClassFormModalContent({
                 setInstructorId(e.target.value);
                 clearFieldError('instructorId');
               }}
-              className={fieldClassName(Boolean(fieldErrors.instructorId))}
+              className={formInputClassName(Boolean(fieldErrors.instructorId))}
             >
               <option value="">-- Chưa gán (Phân công sau) --</option>
               {qualifiedInstructors.map((inst) => (
@@ -399,7 +372,7 @@ function ClassFormModalContent({
                 setStartDate(e.target.value);
                 clearFieldError('startDate');
               }}
-              className={fieldClassName(Boolean(fieldErrors.startDate))}
+              className={formInputClassName(Boolean(fieldErrors.startDate))}
             />
             {fieldErrors.startDate && (
               <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.startDate}</p>
@@ -418,35 +391,14 @@ function ClassFormModalContent({
                 setEndDate(e.target.value);
                 clearFieldError('endDate');
               }}
-              className={fieldClassName(Boolean(fieldErrors.endDate))}
+              className={formInputClassName(Boolean(fieldErrors.endDate))}
             />
             {fieldErrors.endDate && (
               <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.endDate}</p>
             )}
           </div>
 
-          {!isEdit && (
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Hạn chót hủy đăng ký <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="date"
-                required
-                value={cancelDeadline}
-                onChange={(e) => {
-                  setCancelDeadline(e.target.value);
-                  clearFieldError('cancelDeadline');
-                }}
-                className={fieldClassName(Boolean(fieldErrors.cancelDeadline))}
-              />
-              {fieldErrors.cancelDeadline && (
-                <p className="mt-1 text-xs font-medium text-rose-600">
-                  {fieldErrors.cancelDeadline}
-                </p>
-              )}
-            </div>
-          )}
+          {!isEdit && cancelDeadlineField}
         </div>
 
         <ClassGradePolicyFields policy={gradePolicy} />

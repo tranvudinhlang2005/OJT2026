@@ -193,7 +193,6 @@ export default function ClassesPage() {
       <AssignInstructorModal
         isOpen={assignModal.isOpen}
         classOffering={assignModal.data}
-        instructors={instructors}
         onClose={assignModal.close}
         onSubmit={handleAssignInstructor}
       />
