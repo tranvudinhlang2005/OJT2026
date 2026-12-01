@@ -2,8 +2,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { UserStatsCards } from '../../components/admin/users/UserStatsCards';
 import { UserFilters } from '../../components/admin/users/UserFilters';
 import { UserTable } from '../../components/admin/users/UserTable';
-import { CreateUserModal } from '../../components/admin/users/CreateUserModal';
-import { EditUserModal } from '../../components/admin/users/EditUserModal';
+import { UserFormModal } from '../../components/admin/users/UserFormModal';
 import { ChangeRoleModal } from '../../components/admin/users/ChangeRoleModal';
 import { ResetPasswordModal } from '../../components/admin/users/ResetPasswordModal';
 import { AssignCoursesModal } from '../../components/admin/users/AssignCoursesModal';
@@ -132,17 +131,15 @@ export default function UsersPage() {
         onAssignCourses={(user) => setSelectedUserForAssignCourses(user)}
       />
 
-      <CreateUserModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        onSubmit={handleCreateUser}
-      />
-
-      <EditUserModal
-        isOpen={!!selectedUserForEdit}
+      <UserFormModal
+        isOpen={isCreateModalOpen || Boolean(selectedUserForEdit)}
         user={selectedUserForEdit}
-        onClose={() => setSelectedUserForEdit(null)}
-        onSubmit={handleUpdateUser}
+        onClose={() => {
+          setIsCreateModalOpen(false);
+          setSelectedUserForEdit(null);
+        }}
+        onCreate={handleCreateUser}
+        onUpdate={handleUpdateUser}
       />
 
       <ChangeRoleModal
