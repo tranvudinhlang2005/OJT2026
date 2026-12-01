@@ -16,24 +16,11 @@ export const CLASS_STATUS_LABELS: Record<ClassStatusType, string> = {
   CANCELLED: 'Đã hủy',
 };
 
-export const CLASS_STATUS_VARIANTS: Record<
-  ClassStatusType,
-  'neutral' | 'success' | 'info' | 'warning' | 'danger'
-> = {
-  DRAFT: 'neutral',
-  OPEN: 'success',
-  IN_PROGRESS: 'info',
-  CLOSED: 'neutral',
-  CANCELLED: 'danger',
-};
-
 export const GRADING_STATUS = {
   DRAFT: 'DRAFT',
   SUBMITTED: 'SUBMITTED',
   CONFIRMED: 'CONFIRMED',
 } as const;
-
-export type GradingStatusType = (typeof GRADING_STATUS)[keyof typeof GRADING_STATUS];
 
 export const GRADING_STATUS_LABELS: Record<string, string> = {
   DRAFT: 'Bản nháp',
