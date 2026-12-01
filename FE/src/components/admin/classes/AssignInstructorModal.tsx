@@ -62,8 +62,12 @@ export function AssignInstructorModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedInstructorId) {
+      setError('Vui lòng chọn giảng viên phụ trách');
+      return;
+    }
     const outcome = await submit(
-      () => onSubmit(classOffering.id, selectedInstructorId || null),
+      () => onSubmit(classOffering.id, selectedInstructorId),
       'Lỗi khi phân công giảng viên'
     );
     if (outcome.ok) {
@@ -94,31 +98,6 @@ export function AssignInstructorModal({
             Chọn giảng viên giảng dạy
           </label>
           <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-            {classOffering.status === 'DRAFT' && (
-              <label
-                className={`flex items-center justify-between p-3 rounded-xl border text-sm cursor-pointer transition ${
-                  selectedInstructorId === ''
-                    ? 'border-indigo-600 bg-indigo-50/40 text-indigo-900'
-                    : 'border-slate-200 hover:bg-slate-50 text-slate-700'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <input
-                    type="radio"
-                    name="instructor"
-                    value=""
-                    checked={selectedInstructorId === ''}
-                    onChange={() => setSelectedInstructorId('')}
-                    className="text-indigo-600 focus:ring-indigo-500"
-                  />
-                  <div>
-                    <p className="font-medium text-slate-700">Chưa phân công (Gán sau)</p>
-                    <p className="text-xs text-slate-400">Giữ lớp ở dạng chưa có giảng viên</p>
-                  </div>
-                </div>
-              </label>
-            )}
-
             {isLoading ? (
               <div className="flex items-center justify-center p-6 text-slate-500">
                 <Loader2 className="h-5 w-5 animate-spin mr-2" />
@@ -182,7 +161,11 @@ export function AssignInstructorModal({
           <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
             Hủy bỏ
           </Button>
-          <Button type="submit" isLoading={isSubmitting}>
+          <Button
+            type="submit"
+            isLoading={isSubmitting}
+            disabled={!selectedInstructorId || isLoading}
+          >
             {isSubmitting ? 'Đang cập nhật...' : 'Xác nhận phân công'}
           </Button>
         </div>

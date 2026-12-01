@@ -109,13 +109,16 @@ test.describe('Classes & Sessions Management Suite', () => {
     await page.goto('/admin/classes');
 
     const assignBtn = page.getByTitle('Phân công giảng viên').first();
-    await expect(assignBtn).toBeVisible();
+    await expect(assignBtn).toBeVisible({ timeout: 15000 });
     await assignBtn.click();
 
     await expect(page.getByRole('heading', { name: 'Phân công Giảng viên' })).toBeVisible();
+    await expect(page.getByText('Chưa phân công (Gán sau)')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Xác nhận phân công' })).toBeDisabled();
 
     await page.getByText('Nguyễn Văn Giảng').click();
 
+    await expect(page.getByRole('button', { name: 'Xác nhận phân công' })).toBeEnabled();
     await page.getByRole('button', { name: 'Xác nhận phân công' }).click();
     await expect(page.getByRole('heading', { name: 'Phân công Giảng viên' })).not.toBeVisible();
     expect(putInstructorCalled).toBeTruthy();
