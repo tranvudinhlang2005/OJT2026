@@ -1,0 +1,17 @@
+{
+  "feature": "admin-users",
+  "timestamp": "2026-12-01T07:33:31.663Z",
+  "steps": [
+    {
+      "step": "Open Admin Users",
+      "url": "http://localhost:5173/admin/users",
+      "status": "OK"
+    },
+    {
+      "step": "Open Create User Modal",
+      "url": "http://localhost:5173/admin/users",
+      "status": "OK"
+    }
+  ],
+  "success": true
+}

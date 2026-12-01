@@ -1,6 +1,6 @@
 {
   "feature": "teacher-workflow",
-  "timestamp": "2026-11-24T02:58:50.945Z",
+  "timestamp": "2026-12-01T07:33:43.165Z",
   "steps": [
     {
       "step": "Open Teacher Schedule",
@@ -10,6 +10,16 @@
     {
       "step": "Switch to All Weeks View",
       "url": "http://localhost:5173/teacher/schedule",
+      "status": "OK"
+    },
+    {
+      "step": "Open Teacher Classes",
+      "url": "http://localhost:5173/teacher/classes",
+      "status": "OK"
+    },
+    {
+      "step": "Open Teacher Grades",
+      "url": "http://localhost:5173/teacher/grades",
       "status": "OK"
     }
   ],

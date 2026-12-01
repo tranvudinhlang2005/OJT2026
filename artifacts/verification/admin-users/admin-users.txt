@@ -1,0 +1,80 @@
+- main:
+  - heading "Quản lý Tài khoản & Hồ sơ" [level=1]
+  - button "Làm mới"
+  - paragraph: Tổng tài khoản
+  - paragraph: "2"
+  - text: Trong toàn hệ thống
+  - paragraph: Admin & Quản lý
+  - paragraph: "1"
+  - text: Quyền quản trị
+  - paragraph: Giảng viên
+  - paragraph: "1"
+  - text: Hồ sơ giảng dạy
+  - paragraph: Học viên
+  - paragraph: "0"
+  - text: Hồ sơ học vụ
+  - paragraph: Bị khóa / Vô hiệu
+  - paragraph: "0"
+  - text: Cần chú ý / Xem xét
+  - textbox "Tìm theo họ tên, username, email, mã GV / HV..."
+  - combobox:
+    - option "Mọi trạng thái" [selected]
+    - option "Đang hoạt động"
+    - option "Bị vô hiệu hóa"
+    - option "Bị tạm khóa"
+  - button "Thêm tài khoản"
+  - button "Tất cả vai trò"
+  - button "Admin đào tạo"
+  - button "Quản lý đào tạo"
+  - button "Giảng viên"
+  - button "Học viên"
+  - table:
+    - rowgroup:
+      - row "STT Người dùng / Tài khoản Email Vai trò Thông tin hồ sơ Trạng thái Thao tác":
+        - columnheader "STT"
+        - columnheader "Người dùng / Tài khoản"
+        - columnheader "Email"
+        - columnheader "Vai trò"
+        - columnheader "Thông tin hồ sơ"
+        - columnheader "Trạng thái"
+        - columnheader "Thao tác"
+    - rowgroup:
+      - 'row "1 N Nguyễn Văn Giảng @gv01 gv.nguyen@edu.vn Giảng viên Mã: GV001 • Khoa: Khoa CNTT Hoạt động"':
+        - cell "1"
+        - cell "N Nguyễn Văn Giảng @gv01"
+        - cell "gv.nguyen@edu.vn"
+        - cell "Giảng viên"
+        - 'cell "Mã: GV001 • Khoa: Khoa CNTT"'
+        - cell "Hoạt động"
+        - cell:
+          - button "Xem & Chỉnh sửa hồ sơ"
+          - button "Phân công môn giảng dạy"
+          - button "Đặt lại mật khẩu"
+          - button "Vô hiệu hóa tài khoản"
+  - dialog:
+    - text: Thêm tài khoản người dùng mới
+    - button "Đóng"
+    - text: Vai trò hệ thống *
+    - combobox:
+      - option "Học viên" [selected]
+      - option "Giảng viên"
+      - option "Quản lý đào tạo"
+    - strong: "Lưu ý:"
+    - text: Tài khoản Admin được khởi tạo mặc định và không thể tạo mới trực tiếp. Để cấp quyền Admin, hãy tạo tài khoản với vai trò
+    - strong: Quản lý đào tạo
+    - text: ", sau đó thực hiện nâng quyền tại danh sách tài khoản. Tên đăng nhập *"
+    - 'textbox "VD: nam_nguyen"'
+    - text: Họ và tên *
+    - 'textbox "VD: Nguyễn Văn Nam"'
+    - text: Địa chỉ Email *
+    - 'textbox "VD: nam@edu.vn"'
+    - text: Mật khẩu khởi tạo *
+    - 'textbox "VD: Password@123"'
+    - text: Thông tin hồ sơ Học viên Mã học viên (MSSV) *
+    - 'textbox "VD: SE170123"'
+    - text: Lớp sinh hoạt
+    - 'textbox "VD: K17-SE01"'
+    - text: Ngày sinh
+    - textbox
+    - button "Hủy"
+    - button "Tạo tài khoản"

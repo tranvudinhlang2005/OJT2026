@@ -1,0 +1,66 @@
+- main:
+  - heading "Quản lý Lớp & Lịch học" [level=1]
+  - paragraph: Tổng số lớp học phần
+  - paragraph: "1"
+  - paragraph: Bao gồm tất cả học kỳ
+  - paragraph: Đang mở đăng ký
+  - paragraph: "1"
+  - paragraph: Sinh viên đang ghi danh
+  - paragraph: Đang giảng dạy
+  - paragraph: "0"
+  - paragraph: Đang tiến hành học phần
+  - paragraph: Bản nháp / Đã hủy
+  - paragraph: "0"
+  - paragraph: Cần thiết lập hoặc lưu vết
+  - textbox "Tìm theo mã lớp, tên môn học, giảng viên..."
+  - button "Làm mới"
+  - button "Tạo lớp học mới"
+  - text: "Bộ lọc:"
+  - combobox:
+    - option "Tất cả học kỳ" [selected]
+    - option "Học kỳ II (2026 - 2027)"
+  - combobox:
+    - option "Tất cả môn học" [selected]
+    - option "INT3110 - Cơ sở dữ liệu nâng cao"
+  - combobox:
+    - option "Tất cả trạng thái" [selected]
+    - option "Bản nháp"
+    - option "Đang mở đăng ký"
+    - option "Đang diễn ra"
+    - option "Đã kết thúc"
+    - option "Đã hủy"
+  - table:
+    - rowgroup:
+      - row "Mã lớp / Học phần Học kỳ & Thời gian Giảng viên Sĩ số / Lấp đầy Lịch học Trạng thái Thao tác":
+        - columnheader "Mã lớp / Học phần"
+        - columnheader "Học kỳ & Thời gian"
+        - columnheader "Giảng viên"
+        - columnheader "Sĩ số / Lấp đầy"
+        - columnheader "Lịch học"
+        - columnheader "Trạng thái"
+        - columnheader "Thao tác"
+    - rowgroup:
+      - row "INT3110.O21 Cơ sở dữ liệu nâng cao INT3110 • 3 tín chỉ Học kỳ II (2026 - 2027) 01/12/2026 → 01/12/2026 Nguyễn Văn Giảng 1 / 40 3% Xem lịch học Mở đăng ký Bắt đầu":
+        - cell "INT3110.O21 Cơ sở dữ liệu nâng cao INT3110 • 3 tín chỉ"
+        - cell "Học kỳ II (2026 - 2027) 01/12/2026 → 01/12/2026"
+        - cell "Nguyễn Văn Giảng"
+        - cell "1 / 40 3%"
+        - cell "Xem lịch học":
+          - button "Xem lịch học"
+        - cell "Mở đăng ký"
+        - cell "Bắt đầu":
+          - button "Xem chi tiết & lịch học"
+          - button "Điều chỉnh sĩ số tối đa"
+          - button "Bắt đầu"
+          - button "Hủy lớp học phần"
+  - dialog:
+    - heading "INT3110.O21" [level=2]
+    - text: Đang mở đăng ký Cơ sở dữ liệu nâng cao (INT3110) • Học kỳ II (2026 - 2027)
+    - button "Đóng"
+    - button "Thời khóa biểu & Buổi học (1)"
+    - button "Thông tin chung & Trọng số"
+    - button "Học viên đăng ký (1 / 40)"
+    - heading "Lịch trình các buổi học" [level=3]
+    - text: 1 Buổi 1 • 01/12/2026
+    - paragraph: Buổi 1
+    - text: "08:00 - 11:30 Phòng A1-201 Chưa điểm danh Cập nhật lần cuối: 01/12/2026 07:00"

@@ -1,0 +1,91 @@
+- main:
+  - heading "Xét duyệt kết quả" [level=1]
+  - paragraph: Tổng số lớp nộp điểm
+  - paragraph: 1 lớp
+  - paragraph: Toàn bộ hồ sơ điểm học phần trong hệ thống
+  - paragraph: Chờ xét duyệt
+  - paragraph: 1 lớp
+  - paragraph: Cần kiểm tra quy chế và phê duyệt kết quả
+  - paragraph: Đã phê duyệt
+  - paragraph: 0 lớp
+  - paragraph: Đã chốt điểm chính thức & sẵn sàng đóng lớp
+  - paragraph: Yêu cầu chỉnh sửa
+  - paragraph: 0 lớp
+  - paragraph: Bảng điểm đã trả về để giảng viên cập nhật lại
+  - text: "Trạng thái:"
+  - button "Tất cả"
+  - button "Chờ xét duyệt"
+  - button "Đã phê duyệt"
+  - button "Yêu cầu chỉnh sửa"
+  - textbox "Tìm theo mã lớp, tên môn học hoặc giảng viên..."
+  - combobox:
+    - option "Tất cả học kỳ" [selected]
+    - option "Học kỳ II (2026 - 2027)"
+  - button "Đặt lại bộ lọc"
+  - table:
+    - rowgroup:
+      - row "Lớp học phần Giảng viên & Học kỳ Sĩ số Ngày nộp điểm Trạng thái Thao tác":
+        - columnheader "Lớp học phần"
+        - columnheader "Giảng viên & Học kỳ"
+        - columnheader "Sĩ số"
+        - columnheader "Ngày nộp điểm"
+        - columnheader "Trạng thái"
+        - columnheader "Thao tác"
+    - rowgroup:
+      - row "INT3110.O21 Cơ sở dữ liệu nâng cao INT3110 Nguyễn Văn Giảng Học kỳ II (2026 - 2027) 1 SV 01/12/2026 10:00 Chờ xét duyệt Xét duyệt":
+        - cell "INT3110.O21 Cơ sở dữ liệu nâng cao INT3110":
+          - text: INT3110.O21
+          - paragraph: Cơ sở dữ liệu nâng cao
+          - text: INT3110
+        - cell "Nguyễn Văn Giảng Học kỳ II (2026 - 2027)":
+          - paragraph: Nguyễn Văn Giảng
+          - paragraph: Học kỳ II (2026 - 2027)
+        - cell "1 SV"
+        - cell "01/12/2026 10:00"
+        - cell "Chờ xét duyệt"
+        - cell "Xét duyệt":
+          - button "Xét duyệt"
+  - dialog:
+    - text: INT3110.O21 INT3110 Chờ phê duyệt
+    - 'heading "Bảng điểm: Cơ sở dữ liệu nâng cao" [level=2]'
+    - strong: "Giảng viên:"
+    - text: Nguyễn Văn Giảng
+    - strong: "Học kỳ:"
+    - text: Học kỳ II (2026 - 2027)
+    - strong: "Ngày nộp:"
+    - text: 01/12/2026 10:00
+    - button "Đóng"
+    - text: Trọng số giữa kỳ
+    - paragraph: 30%
+    - text: Trọng số cuối kỳ
+    - paragraph: 70%
+    - text: Điểm qua môn tối thiểu
+    - paragraph: ≥ 5.0 / 10
+    - text: Chuyên cần tối thiểu
+    - paragraph: ≥ 80%
+    - text: "Sĩ số lớp: 1 sinh viên Đạt: 1 (100%) Không đạt: 0 (0%)"
+    - table:
+      - rowgroup:
+        - row "STT Mã SV Họ và tên Giữa kỳ Cuối kỳ Tổng kết Chuyên cần Kết quả":
+          - columnheader "STT"
+          - columnheader "Mã SV"
+          - columnheader "Họ và tên"
+          - columnheader "Giữa kỳ"
+          - columnheader "Cuối kỳ"
+          - columnheader "Tổng kết"
+          - columnheader "Chuyên cần"
+          - columnheader "Kết quả"
+      - rowgroup:
+        - row "1 SV2026001 Trần Văn Sinh 8.0 8.5 8.35 100% Đạt":
+          - cell "1"
+          - cell "SV2026001"
+          - cell "Trần Văn Sinh"
+          - cell "8.0"
+          - cell "8.5"
+          - cell "8.35"
+          - cell "100%"
+          - cell "Đạt"
+    - text: Vui lòng kiểm tra kỹ kết quả trước khi phê duyệt
+    - button "Đóng"
+    - button "Trả về sửa"
+    - button "Phê duyệt kết quả"

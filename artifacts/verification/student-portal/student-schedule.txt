@@ -1,33 +1,14 @@
-Student Portal
-Sinh viên
-Cổng thông tin & Dịch vụ đào tạo sinh viên
-Lớp mở & Đăng ký
-Thời khóa biểu
-Kết quả học tập
-SV
-
-Trần Văn Sinh
-
-Lịch học chính khóa
-Học kỳ hiện tại
-Thời khóa biểu cá nhân
-Dạng tuần
-Dạng danh sách
-Tuần trước
-Tuần này
-Tuần sau
-Tất cả các tuần
-23/11/2026 - 29/11/2026
-Hiện chưa có lịch học nào
-
-Thời khóa biểu của bạn đang trống. Hãy vào mục "Lớp mở & Đăng ký" để chọn học phần phù hợp.
-
-Đăng ký học phần ngay
-
-Thất bại
-
-Không thể tải dữ liệu thời khóa biểu từ hệ thống.
-
-Thất bại
-
-Không thể tải dữ liệu thời khóa biểu từ hệ thống.
+- main:
+  - text: Lịch học chính khóa Học kỳ hiện tại
+  - heading "Thời khóa biểu cá nhân" [level=1]
+  - button "Dạng tuần"
+  - button "Dạng danh sách"
+  - button "Tuần trước"
+  - button "Tuần này"
+  - button "Tuần sau"
+  - button "Tất cả các tuần"
+  - text: 30/11/2026 - 06/12/2026 Thứ Ba 01/12/2026
+  - heading "Cơ sở dữ liệu nâng cao" [level=3]
+  - paragraph: "Lớp: INT3110.O21"
+  - paragraph: "Chủ đề: Thiết kế CSDL quan hệ"
+  - text: "Phòng: A1-201 07:30 - 09:30"

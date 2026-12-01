@@ -1,54 +1,22 @@
-Teacher Portal
-Giảng viên
-Hệ thống quản lý giảng dạy & học vụ
-Lịch giảng dạy
-Lớp học phụ trách
-Quản lý kết quả
-GV
-
-Giảng viên Mẫu
-
-gv.mau@edu.vn
-
-Lịch giảng dạy & Điểm danh
-Học kỳ II (2026 - 2027)
-CA DẠY HÔM NAY
-
-0 ca học
-
-✓ Đã hoàn tất điểm danh hôm nay
-
-TỔNG SỐ BUỔI GIẢNG DẠY
-
-1 buổi dạy
-
-4 tiết giảng dạy
-
-TỈ LỆ HOÀN THÀNH ĐIỂM DANH
-
-0%
-
-Đạt chuẩn quy định học vụ
-
-Tuần trước
-Tuần này
-Tuần sau
-Tất cả các tuần
-Toàn bộ lịch giảng dạy
-Toàn bộ danh sách ca học
-1 ca học
-Tuần: 23/11/2026 - 29/11/2026
-•
-1 ca học
-CS201.O21
-•
-Buổi 1/1
-Chờ điểm danh
-Cơ sở dữ liệu nâng cao
-
-Thiết kế CSDL quan hệ
-
-23/11/2026
-07:30 - 09:30
-A1-201
-Điểm danh ca này
+- main:
+  - heading "Lịch giảng dạy & Điểm danh" [level=1]
+  - text: Học kỳ II (2026 - 2027) Ca dạy hôm nay
+  - paragraph: 1 ca học
+  - paragraph: 1 ca đang chờ điểm danh
+  - text: Tổng số buổi giảng dạy
+  - paragraph: 1 buổi dạy
+  - paragraph: 4 tiết giảng dạy
+  - text: Tỉ lệ hoàn thành điểm danh
+  - paragraph: 0%
+  - paragraph: Đạt chuẩn quy định học vụ
+  - button "Tuần trước"
+  - button "Tuần này"
+  - button "Tuần sau"
+  - button "Tất cả các tuần"
+  - text: Toàn bộ lịch giảng dạy
+  - heading "Toàn bộ danh sách ca học" [level=2]
+  - text: "1 ca học Tuần: 30/11/2026 - 06/12/2026 • 1 ca học CS201.O21 • Buổi 1/1 Chờ điểm danh"
+  - heading "Cơ sở dữ liệu nâng cao" [level=3]
+  - paragraph: Thiết kế CSDL quan hệ
+  - text: 01/12/2026 07:30 - 09:30 A1-201
+  - button "Điểm danh ca này"

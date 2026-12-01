@@ -1,59 +1,44 @@
-Admin Portal
-Quản trị hệ thống
-MENU QUẢN TRỊ
-Tổng quan
-Tài khoản & Hồ sơ
-Khóa học & Phòng học
-Lớp & Lịch học
-Xét duyệt kết quả
-AD
-
-Admin Đào tạo
-
-admin@edu.vn
-
-Quản lý Khóa học & Phòng học
-Thêm Phòng học mới
-TỔNG MÔN HỌC
-
-1
-
-1 môn đang kích hoạt
-
-MÔN ĐANG MỞ
-
-1
-
-Sẵn sàng mở lớp học
-
-TỔNG PHÒNG HỌC
-
-2
-
-2 phòng hoạt động
-
-PHÒNG BẢO TRÌ
-
-0
-
-Đang tạm khóa xếp lịch
-
-Danh mục Môn học (1)
-Danh mục Phòng học (2)
-Tất cả trạng thái
-Sẵn sàng
-Bảo trì
-MÃ PHÒNG	SỨC CHỨA TỐI ĐA	TRẠNG THÁI PHÒNG	THAO TÁC
-
-A1-201
-	
-40 chỗ ngồi
-	
-Sẵn sàng sử dụng	
-
-
-B2-305
-	
-60 chỗ ngồi
-	
-Sẵn sàng sử dụng	
+- main:
+  - heading "Quản lý Khóa học & Phòng học" [level=1]
+  - button "Thêm Phòng học mới"
+  - text: Tổng môn học
+  - paragraph: "1"
+  - paragraph: 1 môn đang kích hoạt
+  - text: Môn đang mở
+  - paragraph: "1"
+  - paragraph: Sẵn sàng mở lớp học
+  - text: Tổng phòng học
+  - paragraph: "2"
+  - paragraph: 2 phòng hoạt động
+  - text: Phòng bảo trì
+  - paragraph: "0"
+  - paragraph: Đang tạm khóa xếp lịch
+  - button "Danh mục Môn học (1)"
+  - button "Danh mục Phòng học (2)"
+  - textbox "Tìm mã phòng, tòa nhà..."
+  - combobox:
+    - option "Tất cả trạng thái" [selected]
+    - option "Sẵn sàng"
+    - option "Bảo trì"
+  - table:
+    - rowgroup:
+      - row "Mã phòng Sức chứa tối đa Trạng thái phòng Thao tác":
+        - columnheader "Mã phòng"
+        - columnheader "Sức chứa tối đa"
+        - columnheader "Trạng thái phòng"
+        - columnheader "Thao tác"
+    - rowgroup:
+      - row "A1-201 40 chỗ ngồi Sẵn sàng sử dụng":
+        - cell "A1-201"
+        - cell "40 chỗ ngồi"
+        - cell "Sẵn sàng sử dụng"
+        - cell:
+          - button "Chỉnh sửa phòng"
+          - button "Bật chế độ bảo trì"
+      - row "B2-305 60 chỗ ngồi Sẵn sàng sử dụng":
+        - cell "B2-305"
+        - cell "60 chỗ ngồi"
+        - cell "Sẵn sàng sử dụng"
+        - cell:
+          - button "Chỉnh sửa phòng"
+          - button "Bật chế độ bảo trì"

@@ -1,9 +1,14 @@
 {
   "feature": "admin-dashboard",
-  "timestamp": "2026-11-24T02:58:07.113Z",
+  "timestamp": "2026-12-01T07:33:14.878Z",
   "steps": [
     {
       "step": "Open Admin Dashboard",
+      "url": "http://localhost:5173/admin",
+      "status": "OK"
+    },
+    {
+      "step": "Open Audit Tab",
       "url": "http://localhost:5173/admin",
       "status": "OK"
     }

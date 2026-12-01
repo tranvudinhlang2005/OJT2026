@@ -1,113 +1,76 @@
-Admin Portal
-Quản trị hệ thống
-MENU QUẢN TRỊ
-Tổng quan
-Tài khoản & Hồ sơ
-Khóa học & Phòng học
-Lớp & Lịch học
-Xét duyệt kết quả
-AD
-
-Admin Đào tạo
-
-admin@edu.vn
-
-Tổng quan hệ thống
-Tổng quan vận hành
-Nhật ký sửa điểm (Audit)
-HỌC KỲ
-Tất cả học kỳ
-MÔN HỌC
-Tất cả môn học
-TỪ NGÀY
-ĐẾN NGÀY
-Làm mới
-
-TỶ LỆ LẤP ĐẦY
-
-0%
-
-Lớp mở & đang học
-
-ĐANG VẬN HÀNH
-
-0 lớp
-
-0 mở ĐK • 0 đang học
-
-TỔNG GHI DANH
-
-0
-
-TB 0 SV / lớp
-
-Tổng sinh viên ghi danh
-
-TỶ LỆ CHUYÊN CẦN
-
-N/A
-
-Toàn bộ các buổi điểm danh
-
-TỔNG SỨC CHỨA
-
-0 chỗ
-
-Tối đa 0 lớp học
-
-Cơ cấu trạng thái lớp học phần
-0 lớp học
-Tỷ trọng 5 trạng thái
-Toàn khóa học
-0
-LỚP HỌC
-Mở đăng ký
-0
-(0%)
-Đang diễn ra
-0
-(0%)
-Đã hoàn tất
-0
-(0%)
-Bản nháp
-0
-(0%)
-Đã hủy
-0
-(0%)
-Đang vận hành: 0 lớp
-Hoàn tất: 0 lớp
-Biểu đồ Sĩ số theo lớp học
-Đang hoạt động
-Top sĩ số
-Tất cả
-Sĩ số sinh viên ghi danh
-0 lớp hiển thị
-Không có lớp học phần nào phù hợp trong bộ lọc hiện tại.
-Hiệu suất đào tạo theo từng lớp học phần
-LỚP HỌC PHẦN	HỌC KỲ	TRẠNG THÁI	TỶ LỆ LẤP ĐẦY	TỶ LỆ ĐẠT
-Không tìm thấy lớp học phần phù hợp
-Hiển thị 1 - 0 trên tổng số 0 lớp
-1 / 1
-Đang tải thông tin an ninh hệ thống...
-
-Thành công
-
-Đăng nhập thành công (Admin Đào tạo)
-
-Thất bại
-
-Không thể tải danh mục bổ trợ cho Dashboard.
-
-Thất bại
-
-Không thể tải danh mục bổ trợ cho Dashboard.
-
-Thất bại
-
-Có lỗi xảy ra khi tải dữ liệu Dashboard.
-
-Thất bại
-
-Có lỗi xảy ra khi tải dữ liệu Dashboard.
+- main:
+  - heading "Tổng quan hệ thống" [level=1]
+  - button "Tổng quan vận hành"
+  - button "Nhật ký sửa điểm (Audit)"
+  - text: Học kỳ
+  - combobox:
+    - option "Tất cả học kỳ" [selected]
+    - option "2026-HK1"
+  - text: Môn học
+  - combobox:
+    - option "Tất cả môn học" [selected]
+  - text: Từ ngày
+  - textbox
+  - text: Đến ngày
+  - textbox
+  - button "Làm mới"
+  - button "Đặt lại bộ lọc"
+  - paragraph: Tỷ lệ lấp đầy
+  - paragraph: 85.0%
+  - paragraph: Lớp mở & đang học
+  - paragraph: Đang vận hành
+  - paragraph: 10 lớp
+  - paragraph: 4 mở ĐK • 6 đang học
+  - paragraph: Tổng ghi danh
+  - paragraph: "180"
+  - paragraph: TB 13.8 SV / lớp
+  - paragraph: Tổng sinh viên ghi danh
+  - paragraph: Tỷ lệ chuyên cần
+  - paragraph: 92.5%
+  - paragraph: Toàn bộ các buổi điểm danh
+  - paragraph: Tỷ lệ đạt (Pass)
+  - paragraph: 90.0%
+  - paragraph: Lớp đã chốt kết quả
+  - heading "Cơ cấu trạng thái lớp học phần" [level=3]
+  - text: 13 lớp học Tỷ trọng 5 trạng thái Toàn khóa học
+  - img
+  - text: "13 Lớp học Mở đăng ký 4 (31%) Đang diễn ra 6 (46%) Đã hoàn tất 2 (15%) Bản nháp 1 (8%) Đã hủy 0 (0%) Đang vận hành:"
+  - strong: "10"
+  - text: "lớp Hoàn tất:"
+  - strong: "2"
+  - text: lớp
+  - heading "Biểu đồ Sĩ số theo lớp học" [level=3]
+  - button "Đang hoạt động"
+  - button "Top sĩ số"
+  - button "Tất cả"
+  - text: Sĩ số sinh viên ghi danh 0 lớp hiển thị Không có lớp học phần nào phù hợp trong bộ lọc hiện tại.
+  - heading "Hiệu suất đào tạo theo từng lớp học phần" [level=3]
+  - textbox "Tìm theo mã lớp, môn học..."
+  - table:
+    - rowgroup:
+      - row "Lớp học phần Học kỳ Trạng thái Tỷ lệ lấp đầy Tỷ lệ đạt":
+        - columnheader "Lớp học phần"
+        - columnheader "Học kỳ"
+        - columnheader "Trạng thái"
+        - columnheader "Tỷ lệ lấp đầy"
+        - columnheader "Tỷ lệ đạt"
+    - rowgroup:
+      - row "Không tìm thấy lớp học phần phù hợp":
+        - cell "Không tìm thấy lớp học phần phù hợp"
+  - heading "Giám sát & Cảnh báo an ninh" [level=3]
+  - paragraph: Đăng nhập thất bại
+  - paragraph: 0 lần
+  - paragraph: Tài khoản bị khóa
+  - paragraph: 0 tài khoản
+  - paragraph: Từ chối truy cập
+  - paragraph: 0 lần
+  - text: 20 sự kiện an ninh mới nhất (Nhật ký thời gian thực)
+  - table:
+    - rowgroup:
+      - row "Thời gian Hành vi Tài khoản Địa chỉ IP Chi tiết cảnh báo":
+        - columnheader "Thời gian"
+        - columnheader "Hành vi"
+        - columnheader "Tài khoản"
+        - columnheader "Địa chỉ IP"
+        - columnheader "Chi tiết cảnh báo"
+    - rowgroup

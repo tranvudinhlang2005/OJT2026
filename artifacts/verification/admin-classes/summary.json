@@ -1,0 +1,17 @@
+{
+  "feature": "admin-classes",
+  "timestamp": "2026-12-01T07:33:25.017Z",
+  "steps": [
+    {
+      "step": "Open Admin Classes",
+      "url": "http://localhost:5173/admin/classes",
+      "status": "OK"
+    },
+    {
+      "step": "Inspect Class Detail Modal",
+      "url": "http://localhost:5173/admin/classes",
+      "status": "OK"
+    }
+  ],
+  "success": true
+}

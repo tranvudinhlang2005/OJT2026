@@ -1,0 +1,17 @@
+{
+  "feature": "admin-approvals",
+  "timestamp": "2026-12-01T07:33:37.654Z",
+  "steps": [
+    {
+      "step": "Open Admin Approvals",
+      "url": "http://localhost:5173/admin/approvals",
+      "status": "OK"
+    },
+    {
+      "step": "Inspect Approval Detail Modal",
+      "url": "http://localhost:5173/admin/approvals",
+      "status": "OK"
+    }
+  ],
+  "success": true
+}
