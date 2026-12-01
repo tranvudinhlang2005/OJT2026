@@ -19,7 +19,7 @@ services:
     networks: [data]
 
   backend:
-    image: ojt2026-se-backend:c58b3f3
+    image: ojt2026-se-backend:${OJT_LAB_IMAGE_TAG:-c58b3f3}
     build:
       context: ../BE
     environment:
@@ -29,9 +29,9 @@ services:
       SPRING_FLYWAY_USER: lab_schema
       SPRING_FLYWAY_PASSWORD: ${LAB_SCHEMA_PASSWORD:?Run start-lab.ps1}
       JWT_SECRET: ${LAB_JWT_SECRET:?Run start-lab.ps1}
-      FRONTEND_ORIGIN: https://ojt.localhost:8465
+      FRONTEND_ORIGIN: https://ojt.localhost:${OJT_LAB_HTTPS_PORT:-8465}
       SERVER_FORWARD_HEADERS_STRATEGY: native
-      SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES: '172\.31\.246\.10'
+      SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES: '${OJT_LAB_PROXY_REGEX:-172[.]31[.]246[.]10}'
     depends_on:
       db:
         condition: service_healthy
@@ -56,7 +56,7 @@ services:
     networks: [data]
 
   frontend:
-    image: ojt2026-se-frontend:c58b3f3
+    image: ojt2026-se-frontend:${OJT_LAB_IMAGE_TAG:-c58b3f3}
     build:
       context: ../FE
     volumes:
@@ -71,10 +71,13 @@ services:
   gateway:
     tmpfs:
       - /tmp:uid=101,gid=101,mode=1777
-    build: ./gateway
-    image: ojt2026-se-gateway:20261130
+    build:
+      context: ./gateway
+      args:
+        LAB_HTTPS_PORT: ${OJT_LAB_HTTPS_PORT:-8465}
+    image: ojt2026-se-gateway:${OJT_LAB_IMAGE_TAG:-20261130}
     ports:
-      - "127.0.0.1:8465:8465"
+      - "127.0.0.1:${OJT_LAB_HTTPS_PORT:-8465}:${OJT_LAB_HTTPS_PORT:-8465}"
     volumes:
       - ./.runtime/tls-ojt:/run/ojt-tls:ro
     depends_on:
@@ -86,9 +89,9 @@ services:
       edge: {}
       web: {}
       api:
-        ipv4_address: 172.31.246.10
+        ipv4_address: ${OJT_LAB_API_ADDRESS:-172.31.246.10}
     healthcheck:
-      test: ["CMD", "curl", "-fSs", "--cacert", "/run/ojt-tls/tls.crt", "--resolve", "ojt.localhost:8465:127.0.0.1", "https://ojt.localhost:8465/"]
+      test: ["CMD", "curl", "-fSs", "--cacert", "/run/ojt-tls/tls.crt", "--resolve", "ojt.localhost:${OJT_LAB_HTTPS_PORT:-8465}:127.0.0.1", "https://ojt.localhost:${OJT_LAB_HTTPS_PORT:-8465}/"]
       interval: 15s
       timeout: 4s
       retries: 12
@@ -101,7 +104,7 @@ networks:
     internal: true
     ipam:
       config:
-        - subnet: 172.31.246.0/24
+        - subnet: ${OJT_LAB_API_SUBNET:-172.31.246.0/24}
   data:
     internal: true
 volumes:
