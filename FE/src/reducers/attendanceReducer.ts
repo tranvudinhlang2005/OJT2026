@@ -43,18 +43,28 @@ export type ScheduleAction =
         sessionId: string;
         attendanceLocked?: boolean;
         lockedAt?: string | null;
-        keepModalOpen?: boolean;
+      };
+    }
+  | {
+      type: 'LOCK_ATTENDANCE';
+      payload: {
+        sessionId: string;
+        lockedAt: string | null;
       };
     }
   | { type: 'UPDATE_SESSION'; payload: { targetId: string; updatedSession: Partial<TeachingSession> } }
   | { type: 'SET_STUDENTS'; payload: StudentAttendanceRecord[] }
   | { type: 'SET_SESSIONS'; payload: TeachingSession[] };
 
-type SaveAttendancePayload = Extract<ScheduleAction, { type: 'SAVE_ATTENDANCE' }>['payload'];
+type AttendanceUpdatePayload = {
+  sessionId: string;
+  attendanceLocked?: boolean;
+  lockedAt?: string | null;
+};
 
 function applySavedAttendance(
   session: TeachingSession,
-  payload: SaveAttendancePayload
+  payload: AttendanceUpdatePayload
 ): TeachingSession {
   return {
     ...session,
@@ -63,6 +73,25 @@ function applySavedAttendance(
     attendanceLocked: payload.attendanceLocked ?? session.attendanceLocked ?? false,
     lockedAt: payload.lockedAt !== undefined ? payload.lockedAt : session.lockedAt,
   };
+}
+
+function updateMatchingSessions(
+  state: ScheduleState,
+  payload: AttendanceUpdatePayload
+): TeachingSession[] {
+  return state.sessions.map((session) => {
+    const isTarget =
+      session.id === payload.sessionId ||
+      (state.selectedSession && (
+        session.id === state.selectedSession.id ||
+        (session.className.split(' - ')[0].trim().toLowerCase() ===
+          state.selectedSession.className.split(' - ')[0].trim().toLowerCase() &&
+          session.date === state.selectedSession.date &&
+          session.time === state.selectedSession.time)
+      ));
+
+    return isTarget ? applySavedAttendance(session, payload) : session;
+  });
 }
 
 export const initialScheduleState: ScheduleState = {
@@ -117,28 +146,25 @@ export function scheduleReducer(state: ScheduleState, action: ScheduleAction): S
         })),
       };
 
-    case 'SAVE_ATTENDANCE': {
-      const keepModalOpen = Boolean(action.payload.keepModalOpen);
+    case 'SAVE_ATTENDANCE':
       return {
         ...state,
-        sessions: state.sessions.map((session) => {
-          const isTarget =
-            session.id === action.payload.sessionId ||
-            (state.selectedSession && (
-              session.id === state.selectedSession.id ||
-              (session.className.split(' - ')[0].trim().toLowerCase() ===
-                state.selectedSession.className.split(' - ')[0].trim().toLowerCase() &&
-                session.date === state.selectedSession.date &&
-                session.time === state.selectedSession.time)
-            ));
+        sessions: updateMatchingSessions(state, action.payload),
+        isModalOpen: false,
+      };
 
-          return isTarget ? applySavedAttendance(session, action.payload) : session;
-        }),
-        selectedSession:
-          keepModalOpen && state.selectedSession
-            ? applySavedAttendance(state.selectedSession, action.payload)
-            : state.selectedSession,
-        isModalOpen: keepModalOpen ? state.isModalOpen : false,
+    case 'LOCK_ATTENDANCE': {
+      const lockPayload: AttendanceUpdatePayload = {
+        sessionId: action.payload.sessionId,
+        attendanceLocked: true,
+        lockedAt: action.payload.lockedAt,
+      };
+      return {
+        ...state,
+        sessions: updateMatchingSessions(state, lockPayload),
+        selectedSession: state.selectedSession
+          ? applySavedAttendance(state.selectedSession, lockPayload)
+          : state.selectedSession,
       };
     }
 

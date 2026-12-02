@@ -426,10 +426,10 @@ test.describe('Classes & Sessions Management Suite', () => {
     const attendanceBtn = page.getByRole('button', { name: /Điểm danh ca này|Xem \/ Sửa điểm danh/ }).last();
     await attendanceBtn.click();
 
-    await expect(page.getByText('Đã khóa điểm danh lúc 01/03/2026 11:30')).toBeVisible();
+    await expect(page.getByText('Đã khóa lúc 01/03/2026 11:30')).toBeVisible();
     await page.getByRole('button', { name: 'Đóng' }).click();
 
-    await expect(page.getByText('Đã khóa điểm danh')).not.toBeVisible();
+    await expect(page.getByText('Đã khóa lúc 01/03/2026 11:30')).not.toBeVisible();
     await expect(page.getByRole('button', { name: 'Xem / Sửa điểm danh' }).last()).toBeVisible();
   });
 

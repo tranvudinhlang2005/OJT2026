@@ -67,8 +67,8 @@ export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatusType, string> = {
 };
 
 export const USER_ROLE_LABELS: Record<UserRole, string> = {
-  TRAINING_ADMIN: 'Quản trị viên',
-  TRAINING_MANAGER: 'Quản lý đào tạo',
+  TRAINING_ADMIN: 'Quản trị viên đào tạo',
+  TRAINING_MANAGER: 'Trưởng ban đào tạo',
   INSTRUCTOR: 'Giảng viên',
   STUDENT: 'Học viên',
 };

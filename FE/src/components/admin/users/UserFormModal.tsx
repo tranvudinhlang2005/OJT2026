@@ -9,7 +9,8 @@ import type {
 } from '../../../types/user';
 import { validateCreateUserInput } from '../../../utils/validation';
 import { getTodayVietnamIsoDate } from '../../../utils/dateFormat';
-import { Modal, FormErrorBanner, formInputClassName } from '../../ui/Modal';
+import { Modal, FormErrorBanner } from '../../ui/Modal';
+import { formInputClassName } from '../../../utils/formStyles';
 import { Button } from '../../ui/Button';
 import { useFormSubmit } from '../../../hooks/useFormSubmit';
 import { STUDENT_STATUS_LABELS, USER_ROLE_LABELS } from '../../../constants/status';

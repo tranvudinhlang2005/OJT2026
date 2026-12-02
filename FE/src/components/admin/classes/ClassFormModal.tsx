@@ -9,7 +9,8 @@ import type {
 } from '@/types/classOffering';
 import { validateClassDates } from '@/utils/validation';
 import { ClassGradePolicyFields, type ClassGradePolicy } from './form/ClassGradePolicyFields';
-import { Modal, FormErrorBanner, formInputClassName } from '@/components/ui/Modal';
+import { Modal, FormErrorBanner } from '@/components/ui/Modal';
+import { formInputClassName } from '@/utils/formStyles';
 import { Button } from '@/components/ui/Button';
 import { useFormSubmit } from '@/hooks/useFormSubmit';
 
@@ -173,46 +174,47 @@ function ClassFormModalContent({
     }
   };
 
-  const semesterField = (
+  const renderRequiredField = (
+    label: string,
+    type: 'text' | 'date',
+    value: string,
+    fieldKey: string,
+    onChange: (nextValue: string) => void
+  ) => (
     <div>
       <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-        Học kỳ áp dụng <span className="text-rose-500">*</span>
+        {label} <span className="text-rose-500">*</span>
       </label>
       <input
-        type="text"
+        type={type}
         required
-        value={semester}
+        value={value}
         onChange={(e) => {
-          setSemester(e.target.value);
-          clearFieldError('semester');
+          onChange(e.target.value);
+          clearFieldError(fieldKey);
         }}
-        className={formInputClassName(Boolean(fieldErrors.semester), 'px-3')}
+        className={formInputClassName(Boolean(fieldErrors[fieldKey]))}
       />
-      {fieldErrors.semester && (
-        <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.semester}</p>
+      {fieldErrors[fieldKey] && (
+        <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors[fieldKey]}</p>
       )}
     </div>
   );
 
-  const cancelDeadlineField = (
-    <div>
-      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-        Hạn chót hủy đăng ký <span className="text-rose-500">*</span>
-      </label>
-      <input
-        type="date"
-        required
-        value={cancelDeadline}
-        onChange={(e) => {
-          setCancelDeadline(e.target.value);
-          clearFieldError('cancelDeadline');
-        }}
-        className={formInputClassName(Boolean(fieldErrors.cancelDeadline), 'px-3')}
-      />
-      {fieldErrors.cancelDeadline && (
-        <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.cancelDeadline}</p>
-      )}
-    </div>
+  const semesterField = renderRequiredField(
+    'Học kỳ áp dụng',
+    'text',
+    semester,
+    'semester',
+    setSemester
+  );
+
+  const cancelDeadlineField = renderRequiredField(
+    'Hạn chót hủy đăng ký',
+    'date',
+    cancelDeadline,
+    'cancelDeadline',
+    setCancelDeadline
   );
 
   return (

@@ -60,8 +60,8 @@ describe('status constants and label helpers', () => {
     });
 
     it('has Vietnamese labels for all canonical user roles', () => {
-      expect(USER_ROLE_LABELS.TRAINING_ADMIN).toBe('Quản trị viên');
-      expect(USER_ROLE_LABELS.TRAINING_MANAGER).toBe('Quản lý đào tạo');
+      expect(USER_ROLE_LABELS.TRAINING_ADMIN).toBe('Quản trị viên đào tạo');
+      expect(USER_ROLE_LABELS.TRAINING_MANAGER).toBe('Trưởng ban đào tạo');
       expect(USER_ROLE_LABELS.INSTRUCTOR).toBe('Giảng viên');
       expect(USER_ROLE_LABELS.STUDENT).toBe('Học viên');
     });

@@ -341,14 +341,12 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
       );
       await attendanceService.lockAttendance(sessionIdParam);
       const lockedSheet = await attendanceService.getAttendance(sessionIdParam).catch(() => null);
-      const lockedAt = lockedSheet?.lockedAt ?? new Date().toISOString();
+      const lockedAt = lockedSheet?.lockedAt ?? null;
       dispatch({
-        type: 'SAVE_ATTENDANCE',
+        type: 'LOCK_ATTENDANCE',
         payload: {
           sessionId: selectedSession.id,
-          attendanceLocked: true,
           lockedAt,
-          keepModalOpen: true,
         },
       });
       await queryClient.invalidateQueries({ queryKey: ['teacher', 'schedule'] });

@@ -138,7 +138,7 @@ describe('scheduleReducer', () => {
     expect(updatedState.sessions[0].attendanceStatus).toBe('completed');
   });
 
-  it('keeps modal open and updates selectedSession with lockedAt when keepModalOpen is true', () => {
+  it('handles LOCK_ATTENDANCE keeping modal open with server lockedAt', () => {
     const activeState = {
       ...initialScheduleState,
       sessions: [dummySession],
@@ -147,12 +147,10 @@ describe('scheduleReducer', () => {
     };
 
     const lockedState = scheduleReducer(activeState, {
-      type: 'SAVE_ATTENDANCE',
+      type: 'LOCK_ATTENDANCE',
       payload: {
         sessionId: 's1',
-        attendanceLocked: true,
         lockedAt: '2026-12-01T07:30:00.000Z',
-        keepModalOpen: true,
       },
     });
     expect(lockedState.isModalOpen).toBe(true);
@@ -160,5 +158,27 @@ describe('scheduleReducer', () => {
     expect(lockedState.selectedSession?.lockedAt).toBe('2026-12-01T07:30:00.000Z');
     expect(lockedState.sessions[0].attendanceLocked).toBe(true);
     expect(lockedState.sessions[0].lockedAt).toBe('2026-12-01T07:30:00.000Z');
+  });
+
+  it('handles LOCK_ATTENDANCE with null lockedAt when backend omits timestamp', () => {
+    const activeState = {
+      ...initialScheduleState,
+      sessions: [dummySession],
+      selectedSession: dummySession,
+      isModalOpen: true,
+    };
+
+    const lockedState = scheduleReducer(activeState, {
+      type: 'LOCK_ATTENDANCE',
+      payload: {
+        sessionId: 's1',
+        lockedAt: null,
+      },
+    });
+    expect(lockedState.isModalOpen).toBe(true);
+    expect(lockedState.selectedSession?.attendanceLocked).toBe(true);
+    expect(lockedState.selectedSession?.lockedAt).toBeNull();
+    expect(lockedState.sessions[0].attendanceLocked).toBe(true);
+    expect(lockedState.sessions[0].lockedAt).toBeNull();
   });
 });
