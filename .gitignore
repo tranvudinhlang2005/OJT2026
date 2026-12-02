@@ -5,6 +5,8 @@ playwright-report/
 .verification-server.pid
 decisions.tsv
 .agents/
+.archify/
+.scratch/
 .env.local
 .env.*.local
 
