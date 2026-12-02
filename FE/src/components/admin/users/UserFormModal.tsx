@@ -50,6 +50,7 @@ const UserFormModalContent: React.FC<{
   onUpdate: (id: string, payload: UpdateUserPayload) => Promise<void>;
 }> = ({ user, onClose, onCreate, onUpdate }) => {
   const isEdit = Boolean(user);
+  const [nowTimestamp] = useState(() => Date.now());
 
   const [role, setRole] = useState<CreatableUserRole>('STUDENT');
   const [username, setUsername] = useState('');
@@ -215,7 +216,11 @@ const UserFormModalContent: React.FC<{
             </div>
             <div>
               <span className="text-slate-400 block">Khóa tạm thời:</span>
-              <span className="text-slate-700">{user.lockedUntil ? 'Đang bị khóa' : 'Không'}</span>
+              <span className="text-slate-700">
+                {user.lockedUntil && new Date(user.lockedUntil).getTime() > nowTimestamp
+                  ? 'Đang bị khóa'
+                  : 'Không'}
+              </span>
             </div>
           </div>
         ) : (
