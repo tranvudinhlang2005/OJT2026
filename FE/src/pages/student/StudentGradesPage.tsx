@@ -151,7 +151,10 @@ export default function StudentGradesPage() {
           <span className="text-xs font-semibold text-slate-600">Chọn học kỳ:</span>
           <select
             value={selectedSemester}
-            onChange={(e) => setSelectedSemester(e.target.value)}
+            onChange={(e) => {
+              setSelectedSemester(e.target.value);
+              pagination.resetPage();
+            }}
             className="rounded-lg border border-slate-200 py-1.5 px-3 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
           >
             <option value="ALL">Tất cả các học kỳ</option>

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { instructorService } from '@/services/instructorService';
 import { classService } from '@/services/classService';
@@ -16,54 +17,61 @@ import type { TeachingSession } from '@/reducers/attendanceReducer';
 export function useTeacherClasses() {
   const { toast } = useToast();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.teacher.classes(),
-    queryFn: async () => {
-      try {
-        return await instructorService.getMyClasses();
-      } catch (err) {
-        toast.error('Không thể tải danh sách lớp giảng dạy từ hệ thống.');
-        throw err;
-      }
-    },
+    queryFn: () => instructorService.getMyClasses(),
   });
+
+  useEffect(() => {
+    if (query.error) {
+      toast.error(getApiErrorMessage(query.error, 'Không thể tải danh sách lớp giảng dạy từ hệ thống.'));
+    }
+  }, [query.error, toast]);
+
+  return query;
 }
 
 export function useClassRoster(classId: string | null) {
   const { toast } = useToast();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.classes.roster(classId ?? ''),
     queryFn: async () => {
       if (!classId) return [];
-      try {
-        return await classService.getClassStudents(classId);
-      } catch (err) {
-        toast.error('Không thể tải danh sách sinh viên của lớp.');
-        throw err;
-      }
+      return classService.getClassStudents(classId);
     },
     enabled: !!classId,
   });
+
+  useEffect(() => {
+    if (query.error) {
+      toast.error(getApiErrorMessage(query.error, 'Không thể tải danh sách sinh viên của lớp.'));
+    }
+  }, [query.error, toast]);
+
+  return query;
 }
 
 export function useClassSessions(classId: string | null) {
   const { toast } = useToast();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.classes.sessions(classId ?? ''),
     queryFn: async () => {
       if (!classId) return [];
-      try {
-        const sess = await classService.getSessions(classId);
-        return Array.isArray(sess) ? sess : [];
-      } catch (err) {
-        toast.error('Không thể tải danh sách buổi học của lớp.');
-        throw err;
-      }
+      const sess = await classService.getSessions(classId);
+      return Array.isArray(sess) ? sess : [];
     },
     enabled: !!classId,
   });
+
+  useEffect(() => {
+    if (query.error) {
+      toast.error(getApiErrorMessage(query.error, 'Không thể tải danh sách buổi học của lớp.'));
+    }
+  }, [query.error, toast]);
+
+  return query;
 }
 
 function mapScheduleItemsToSessions(items: ScheduleItem[]): TeachingSession[] {
@@ -199,37 +207,42 @@ export async function fetchTeacherScheduleSessions(
 export function useTeacherScheduleQuery(from?: string, to?: string) {
   const { toast } = useToast();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.teacher.schedule(from, to),
-    queryFn: async (): Promise<TeachingSession[]> => {
-      try {
-        return await fetchTeacherScheduleSessions(from, to, () => {
-          toast.warning('Không thể kiểm tra đầy đủ trạng thái điểm danh của một số buổi học.');
-        });
-      } catch (err) {
-        toast.error('Không thể tải lịch giảng dạy từ hệ thống.');
-        throw err;
-      }
-    },
+    queryFn: (): Promise<TeachingSession[]> =>
+      fetchTeacherScheduleSessions(from, to, () => {
+        toast.warning('Không thể kiểm tra đầy đủ trạng thái điểm danh của một số buổi học.');
+      }),
   });
+
+  useEffect(() => {
+    if (query.error) {
+      toast.error(getApiErrorMessage(query.error, 'Không thể tải lịch giảng dạy từ hệ thống.'));
+    }
+  }, [query.error, toast]);
+
+  return query;
 }
 
 export function useSessionAttendance(sessionId: string | null) {
   const { toast } = useToast();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.teacher.sessionAttendance(sessionId ?? ''),
     queryFn: async () => {
       if (!sessionId) return null;
-      try {
-        return await attendanceService.getAttendance(sessionId);
-      } catch (err) {
-        toast.error('Không thể tải bảng điểm danh buổi học.');
-        throw err;
-      }
+      return attendanceService.getAttendance(sessionId);
     },
     enabled: !!sessionId,
   });
+
+  useEffect(() => {
+    if (query.error) {
+      toast.error(getApiErrorMessage(query.error, 'Không thể tải bảng điểm danh buổi học.'));
+    }
+  }, [query.error, toast]);
+
+  return query;
 }
 
 export function isAttendanceConflict(err: unknown): boolean {

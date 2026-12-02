@@ -53,9 +53,20 @@ export default function CoursesRoomsPage() {
     canManage
   );
 
+  const { data: allCoursesSummary } = useCoursesPagedQuery(
+    { keyword: '', isActive: 'ALL' },
+    { page: 0, size: 1 }
+  );
+
   const { data: activeCoursesPaged } = useCoursesPagedQuery(
     { keyword: '', isActive: true },
     { page: 0, size: 1 }
+  );
+
+  const { data: allRoomsSummary } = useRoomsPagedQuery(
+    { keyword: '', isActive: 'ALL' },
+    { page: 0, size: 1 },
+    canManage
   );
 
   const { data: activeRoomsPaged } = useRoomsPagedQuery(
@@ -80,8 +91,8 @@ export default function CoursesRoomsPage() {
   const activeRoomsCount = activeRoomsPaged?.totalElements ?? rooms.filter((r) => r.isActive).length;
   const inactiveRoomsCount =
     inactiveRoomsPaged?.totalElements ?? rooms.filter((r) => !r.isActive).length;
-  const totalCoursesCount = coursesPaged?.totalElements ?? courses.length;
-  const totalRoomsCount = roomsPaged?.totalElements ?? rooms.length;
+  const totalCoursesCount = allCoursesSummary?.totalElements ?? coursesPaged?.totalElements ?? courses.length;
+  const totalRoomsCount = allRoomsSummary?.totalElements ?? roomsPaged?.totalElements ?? rooms.length;
 
   return (
     <div className="space-y-6">

@@ -13,7 +13,8 @@
     "test:unit": "vitest run src",
     "verify": "npm run check && npm run check:comments && npm run check:minimalist-ui && npm run test:unit",
     "preview": "vite preview",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "prepare": "cd .. && husky FE/.husky"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -35,6 +36,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
+    "husky": "^9.1.7",
     "oxlint": "^1.90.0",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",

@@ -1,10 +1,9 @@
 import { Users, TrendingUp, Award, BookOpen, UserCheck } from 'lucide-react';
-import type { DashboardSummary, DashboardClassItem } from '../../../types/dashboard';
+import type { DashboardSummary } from '../../../types/dashboard';
 import { formatPercentage, formatRatioPct } from '../../../utils/formatPct';
 
 interface DashboardKPIsProps {
   summary: DashboardSummary;
-  classes?: DashboardClassItem[];
 }
 
 export function DashboardKPIs({ summary }: DashboardKPIsProps) {

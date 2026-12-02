@@ -163,7 +163,7 @@ export default function DashboardPage() {
             onRefresh={handleRefresh}
           />
 
-          <DashboardKPIs summary={summary} classes={dashboardClasses} />
+          <DashboardKPIs summary={summary} />
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 items-stretch">
             <DashboardStatusDistribution

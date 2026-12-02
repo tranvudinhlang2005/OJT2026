@@ -24,7 +24,12 @@ export function useUsersPagedQuery(filter: UserFilter, pageReq: PageRequest) {
 
   useEffect(() => {
     if (query.error) {
-      toast.error('Không thể tải danh sách tài khoản');
+      const detail = getApiErrorMessage(query.error, '');
+      toast.error(
+        detail
+          ? `Không thể tải danh sách tài khoản: ${detail}`
+          : 'Không thể tải danh sách tài khoản'
+      );
     }
   }, [query.error, toast]);
 
