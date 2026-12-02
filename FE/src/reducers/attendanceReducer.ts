@@ -10,10 +10,12 @@ export interface StudentAttendanceRecord {
 
 export interface TeachingSession {
   id: string;
+  classCode: string;
   className: string;
   subject: string;
   room: string;
   date: string;
+  startTime: string;
   time: string;
   sessionIndex: number;
   totalSessions: number;
@@ -22,6 +24,20 @@ export interface TeachingSession {
   topic?: string;
   attendanceLocked?: boolean;
   lockedAt?: string | null;
+}
+
+export function matchesSessionSlot(
+  session: Pick<TeachingSession, 'classCode' | 'date' | 'startTime'>,
+  target: { classCode?: string; date?: string; startTime?: string }
+): boolean {
+  if (!target.classCode || !target.date || !target.startTime) {
+    return false;
+  }
+  return (
+    session.classCode.trim().toLowerCase() === target.classCode.trim().toLowerCase() &&
+    session.date === target.date &&
+    session.startTime.slice(0, 5) === target.startTime.slice(0, 5)
+  );
 }
 
 export interface ScheduleState {
@@ -82,13 +98,9 @@ function updateMatchingSessions(
   return state.sessions.map((session) => {
     const isTarget =
       session.id === payload.sessionId ||
-      (state.selectedSession && (
-        session.id === state.selectedSession.id ||
-        (session.className.split(' - ')[0].trim().toLowerCase() ===
-          state.selectedSession.className.split(' - ')[0].trim().toLowerCase() &&
-          session.date === state.selectedSession.date &&
-          session.time === state.selectedSession.time)
-      ));
+      (state.selectedSession !== null &&
+        (session.id === state.selectedSession.id ||
+          matchesSessionSlot(session, state.selectedSession)));
 
     return isTarget ? applySavedAttendance(session, payload) : session;
   });
@@ -174,13 +186,7 @@ export function scheduleReducer(state: ScheduleState, action: ScheduleAction): S
         sessions: state.sessions.map((session) => {
           const isTarget =
             session.id === action.payload.targetId ||
-            (action.payload.updatedSession.date &&
-              action.payload.updatedSession.className &&
-              action.payload.updatedSession.time &&
-              session.className.split(' - ')[0].trim().toLowerCase() ===
-                action.payload.updatedSession.className.split(' - ')[0].trim().toLowerCase() &&
-              session.date === action.payload.updatedSession.date &&
-              session.time === action.payload.updatedSession.time);
+            matchesSessionSlot(session, action.payload.updatedSession);
 
           if (isTarget) {
             return {

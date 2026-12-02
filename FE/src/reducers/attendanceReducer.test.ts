@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   scheduleReducer,
   initialScheduleState,
+  matchesSessionSlot,
   type TeachingSession,
   type StudentAttendanceRecord,
 } from './attendanceReducer';
@@ -9,10 +10,12 @@ import {
 describe('scheduleReducer', () => {
   const dummySession: TeachingSession = {
     id: 's1',
+    classCode: 'SE101.O21',
     className: 'SE101.O21',
     subject: 'Kỹ thuật phần mềm',
     room: 'A101',
     date: '2026-11-23',
+    startTime: '07:30',
     time: '07:30 - 11:30',
     sessionIndex: 1,
     totalSessions: 10,
@@ -180,5 +183,22 @@ describe('scheduleReducer', () => {
     expect(lockedState.selectedSession?.lockedAt).toBeNull();
     expect(lockedState.sessions[0].attendanceLocked).toBe(true);
     expect(lockedState.sessions[0].lockedAt).toBeNull();
+  });
+
+  it('matches sessions by structured classCode, date, and startTime', () => {
+    expect(
+      matchesSessionSlot(dummySession, {
+        classCode: ' se101.o21 ',
+        date: '2026-11-23',
+        startTime: '07:30:00',
+      })
+    ).toBe(true);
+    expect(
+      matchesSessionSlot(dummySession, {
+        classCode: 'OTHER',
+        date: '2026-11-23',
+        startTime: '07:30',
+      })
+    ).toBe(false);
   });
 });

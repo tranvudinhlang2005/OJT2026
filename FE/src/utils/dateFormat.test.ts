@@ -4,6 +4,7 @@ import {
   formatDateTime,
   getTodayVietnamIsoDate,
   getDayOfWeekFromIsoDate,
+  toVietnamIsoDate,
 } from './dateFormat';
 
 describe('formatDate', () => {
@@ -50,5 +51,22 @@ describe('formatDateTime', () => {
   it('formats UTC ISO timestamps in GMT+7 including midnight rollover', () => {
     expect(formatDateTime('2026-11-24T18:30:00.000Z')).toBe('25/11/2026 01:30');
     expect(formatDateTime('2026-10-15T02:05:00.000Z')).toBe('15/10/2026 09:05');
+  });
+});
+
+describe('toVietnamIsoDate', () => {
+  it('returns empty string for nullish or empty values', () => {
+    expect(toVietnamIsoDate(null)).toBe('');
+    expect(toVietnamIsoDate(undefined)).toBe('');
+    expect(toVietnamIsoDate('')).toBe('');
+  });
+
+  it('preserves plain YYYY-MM-DD date strings', () => {
+    expect(toVietnamIsoDate('2026-05-25')).toBe('2026-05-25');
+  });
+
+  it('converts UTC ISO timestamps to GMT+7 YYYY-MM-DD across midnight rollover', () => {
+    expect(toVietnamIsoDate('2026-05-25T17:00:00Z')).toBe('2026-05-26');
+    expect(toVietnamIsoDate('2026-05-25T16:59:59Z')).toBe('2026-05-25');
   });
 });

@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fetchTeacherScheduleSessions } from './useTeacherQueries';
+import {
+  fetchTeacherScheduleSessions,
+  isAttendanceConflict,
+  notifyAttendanceError,
+} from './useTeacherQueries';
 import { scheduleService } from '@/services/scheduleService';
 import { classService } from '@/services/classService';
 import { attendanceService, type AttendanceSheet } from '@/services/attendanceService';
@@ -226,5 +230,52 @@ describe('fetchTeacherScheduleSessions', () => {
     );
     expect(onAttendanceLoadWarning).toHaveBeenCalledTimes(1);
     expect(sessions[0].attendanceStatus).toBe('unknown');
+  });
+});
+
+describe('isAttendanceConflict', () => {
+  it('returns true for 409 VERSION_CONFLICT errors', () => {
+    expect(
+      isAttendanceConflict({
+        response: { status: 409, data: { code: 'VERSION_CONFLICT' } },
+      })
+    ).toBe(true);
+  });
+
+  it('returns false for non-version-conflict 409 business errors', () => {
+    expect(
+      isAttendanceConflict({
+        response: { status: 409, data: { code: 'ATTENDANCE_LOCKED' } },
+      })
+    ).toBe(false);
+    expect(
+      isAttendanceConflict({
+        response: { status: 409, data: { message: 'Buổi học đã bị khóa' } },
+      })
+    ).toBe(false);
+  });
+});
+
+describe('notifyAttendanceError', () => {
+  it('shows warning toast on VERSION_CONFLICT', () => {
+    const toast = { warning: vi.fn(), error: vi.fn() };
+    notifyAttendanceError(
+      { response: { status: 409, data: { code: 'VERSION_CONFLICT' } } },
+      toast,
+      { conflictMessage: 'Conflict!', fallbackMessage: 'Fallback!' }
+    );
+    expect(toast.warning).toHaveBeenCalledWith('Conflict!');
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('shows error toast with server or fallback message on non-conflict errors', () => {
+    const toast = { warning: vi.fn(), error: vi.fn() };
+    notifyAttendanceError(
+      { isAxiosError: true, response: { status: 409, data: { code: 'ATTENDANCE_LOCKED', message: 'Đã khóa' } } },
+      toast,
+      { conflictMessage: 'Conflict!', fallbackMessage: 'Fallback!' }
+    );
+    expect(toast.warning).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith('Đã khóa');
   });
 });

@@ -1,3 +1,5 @@
+import { getTodayVietnamIsoDate } from './dateFormat';
+
 export interface ClassDateRange {
   startDate: string;
   endDate: string;
@@ -36,6 +38,60 @@ export function validateGradeWeights(
   return null;
 }
 
+export function validatePassword(password: string): string | null {
+  if (!password) {
+    return 'Mật khẩu không được để trống. VD hợp lệ: Student@2026, Password123';
+  }
+  if (
+    password.length < 8 ||
+    !/[A-Z]/.test(password) ||
+    !/[a-z]/.test(password) ||
+    !/[0-9]/.test(password)
+  ) {
+    return 'Mật khẩu cần tối thiểu 8 ký tự, bao gồm cả chữ hoa, chữ thường và chữ số. VD hợp lệ: Student@2026, Password123';
+  }
+  return null;
+}
+
+function validateFullName(fullName: string): string | null {
+  if (!fullName.trim()) {
+    return 'Họ và tên không được để trống. VD hợp lệ: Nguyễn Văn Nam';
+  }
+  return null;
+}
+
+function validateEmail(email: string): string | null {
+  const trimmedEmail = email.trim();
+  if (!trimmedEmail) {
+    return 'Địa chỉ email không được để trống. VD hợp lệ: nam.nguyen@edu.vn';
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    return 'Email không đúng định dạng. VD hợp lệ: nam.nguyen@edu.vn, student@school.com';
+  }
+  return null;
+}
+
+function validateDateOfBirth(dateOfBirth?: string): string | null {
+  if (dateOfBirth && dateOfBirth >= getTodayVietnamIsoDate()) {
+    return 'Ngày sinh phải trước ngày hôm nay. VD hợp lệ: 15/08/2003';
+  }
+  return null;
+}
+
+export interface UpdateUserValidationInput {
+  fullName: string;
+  email: string;
+  dateOfBirth?: string;
+}
+
+export function validateUpdateUserInput(input: UpdateUserValidationInput): string | null {
+  return (
+    validateFullName(input.fullName) ??
+    validateEmail(input.email) ??
+    validateDateOfBirth(input.dateOfBirth)
+  );
+}
+
 export interface CreateUserInput {
   username: string;
   email: string;
@@ -59,26 +115,19 @@ export function validateCreateUserInput(input: CreateUserInput): Record<string, 
     errors.username = 'Tên đăng nhập chỉ gồm chữ thường (4–50 ký tự), số, dấu (.) và (_), không dùng chữ in hoa hay dấu cách. VD hợp lệ: nam.nguyen, namnguyen99';
   }
 
-  const trimmedEmail = input.email.trim();
-  if (!trimmedEmail) {
-    errors.email = 'Địa chỉ email không được để trống. VD hợp lệ: nam.nguyen@edu.vn';
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-    errors.email = 'Email không đúng định dạng. VD hợp lệ: nam.nguyen@edu.vn, student@school.com';
+  const emailError = validateEmail(input.email);
+  if (emailError) {
+    errors.email = emailError;
   }
 
-  if (!input.password) {
-    errors.password = 'Mật khẩu không được để trống. VD hợp lệ: Student@2026, Password123';
-  } else if (
-    input.password.length < 8 ||
-    !/[A-Z]/.test(input.password) ||
-    !/[a-z]/.test(input.password) ||
-    !/[0-9]/.test(input.password)
-  ) {
-    errors.password = 'Mật khẩu cần tối thiểu 8 ký tự, bao gồm cả chữ hoa, chữ thường và chữ số. VD hợp lệ: Student@2026, Password123';
+  const passwordError = validatePassword(input.password);
+  if (passwordError) {
+    errors.password = passwordError;
   }
 
-  if (!input.fullName.trim()) {
-    errors.fullName = 'Họ và tên không được để trống. VD hợp lệ: Nguyễn Văn Nam';
+  const fullNameError = validateFullName(input.fullName);
+  if (fullNameError) {
+    errors.fullName = fullNameError;
   }
 
   if (input.role === 'STUDENT') {
@@ -99,11 +148,9 @@ export function validateCreateUserInput(input: CreateUserInput): Record<string, 
     }
   }
 
-  if (input.dateOfBirth) {
-    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
-    if (input.dateOfBirth >= today) {
-      errors.dateOfBirth = 'Ngày sinh phải trước ngày hôm nay. VD hợp lệ: 15/08/2003';
-    }
+  const dobError = validateDateOfBirth(input.dateOfBirth);
+  if (dobError) {
+    errors.dateOfBirth = dobError;
   }
 
   return errors;

@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { KeyRound } from 'lucide-react';
+import { KeyRound, RefreshCw } from 'lucide-react';
 import type { ManagedUser } from '../../../types/user';
 import { generateTemporaryPassword } from '../../../services/userService';
+import { validatePassword } from '../../../utils/validation';
+import { formInputClassName } from '../../../utils/formStyles';
 import { Modal, FormErrorBanner } from '../../ui/Modal';
 import { Button } from '../../ui/Button';
 import { useFormSubmit } from '../../../hooks/useFormSubmit';
@@ -20,7 +22,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
   onSubmit,
 }) => {
   const [temporaryPassword, setTemporaryPassword] = useState('');
-  const { isSubmitting, error, reset: resetSubmit, submit } = useFormSubmit();
+  const { isSubmitting, error, setError, reset: resetSubmit, submit } = useFormSubmit();
 
   useEffect(() => {
     if (!isOpen) {
@@ -41,6 +43,11 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const passwordError = validatePassword(temporaryPassword);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
     const outcome = await submit(
       () => onSubmit(user.id, temporaryPassword),
       'Có lỗi xảy ra khi đặt lại mật khẩu'
@@ -75,11 +82,36 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
           <strong className="text-slate-900 font-mono">@{user.username}</strong> ({user.fullName})?
         </p>
 
-        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-900 space-y-1.5">
-          <p className="font-semibold">Mật khẩu tạm thời sau khi đặt lại:</p>
-          <div className="rounded-lg border border-amber-300 bg-white p-2 text-center font-mono text-sm font-bold text-slate-800 tracking-wider select-all">
-            {temporaryPassword}
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-900 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="reset-new-password" className="font-semibold">
+              Mật khẩu mới *
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                setTemporaryPassword(generateTemporaryPassword());
+                setError(null);
+              }}
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-white px-2 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+            >
+              <RefreshCw className="h-3 w-3" />
+              Tạo ngẫu nhiên
+            </button>
           </div>
+          <input
+            id="reset-new-password"
+            type="text"
+            value={temporaryPassword}
+            onChange={(e) => {
+              setTemporaryPassword(e.target.value);
+              if (error) setError(null);
+            }}
+            disabled={isSubmitting}
+            placeholder="Nhập mật khẩu mới (VD: Student@2026)"
+            className={`${formInputClassName(false)} bg-white font-mono text-sm font-semibold tracking-wider`}
+          />
           <p className="text-[11px] text-amber-700">
             * Người dùng nên đổi mật khẩu ngay sau lần đăng nhập đầu tiên để đảm bảo an toàn.
           </p>

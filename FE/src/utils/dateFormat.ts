@@ -44,8 +44,25 @@ export function formatDate(value?: string | number | Date | null): string {
   return `${day}/${month}/${year}`;
 }
 
+export function toVietnamIsoDate(value?: string | number | Date | null): string {
+  if (!value) {
+    return '';
+  }
+
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+    return value.trim();
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  return new Date(date.getTime() + VIETNAM_OFFSET_MS).toISOString().slice(0, 10);
+}
+
 export function getTodayVietnamIsoDate(now: Date = new Date()): string {
-  return new Date(now.getTime() + VIETNAM_OFFSET_MS).toISOString().slice(0, 10);
+  return toVietnamIsoDate(now);
 }
 
 export function getDayOfWeekFromIsoDate(isoDate: string): number {

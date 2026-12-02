@@ -53,6 +53,24 @@ export function hasSavedAttendanceMarks(sheet: AttendanceSheet): boolean {
   return Boolean(sheet.attendanceLocked || sheet.items.some((it) => Boolean(it.markedAt)));
 }
 
+export function resolveNextAttendanceVersion(
+  prevVersion: number,
+  sheet?: Pick<AttendanceSheet, 'version'> | null
+): number {
+  return sheet && typeof sheet.version === 'number' ? sheet.version : prevVersion + 1;
+}
+
+export async function saveAndLockSessionAttendance(
+  sessionId: string | number,
+  version: number,
+  items: Array<{ studentId: string | number; status: AttendanceMark; remarks?: string }>,
+  onVersionUpdated: (nextVersion: number) => void
+): Promise<void> {
+  const savedSheet = await attendanceService.updateAttendance(sessionId, version, items);
+  onVersionUpdated(resolveNextAttendanceVersion(version, savedSheet));
+  await attendanceService.lockAttendance(sessionId);
+}
+
 export const attendanceService = {
   async getAttendance(sessionId: string | number): Promise<AttendanceSheet> {
     const res = await axiosClient.get<BackendAttendanceSheetResponse>(`/sessions/${sessionId}/attendance`);

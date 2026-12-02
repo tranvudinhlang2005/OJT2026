@@ -7,8 +7,7 @@ import type {
   StudentStatus,
   UpdateUserPayload,
 } from '../../../types/user';
-import { validateCreateUserInput } from '../../../utils/validation';
-import { getTodayVietnamIsoDate } from '../../../utils/dateFormat';
+import { validateCreateUserInput, validateUpdateUserInput } from '../../../utils/validation';
 import { Modal, FormErrorBanner } from '../../ui/Modal';
 import { formInputClassName } from '../../../utils/formStyles';
 import { Button } from '../../ui/Button';
@@ -74,19 +73,10 @@ const UserFormModalContent: React.FC<{
     fieldErrors,
     setError,
     setFieldErrors,
+    clearFieldError,
     reset: resetSubmit,
     submit,
   } = useFormSubmit();
-
-  const clearFieldError = (field: string) => {
-    if (fieldErrors[field]) {
-      setFieldErrors((prev) => {
-        const next = { ...prev };
-        delete next[field];
-        return next;
-      });
-    }
-  };
 
   const handleClose = () => {
     resetSubmit();
@@ -97,16 +87,9 @@ const UserFormModalContent: React.FC<{
     e.preventDefault();
 
     if (user) {
-      if (!fullName.trim()) {
-        setError('Họ và tên không được để trống. VD hợp lệ: Nguyễn Văn Nam');
-        return;
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-        setError('Email không đúng định dạng. VD hợp lệ: nam.nguyen@edu.vn, student@school.com');
-        return;
-      }
-      if (dateOfBirth && dateOfBirth > getTodayVietnamIsoDate()) {
-        setError('Ngày sinh không được ở tương lai. VD hợp lệ: 15/08/2003');
+      const editError = validateUpdateUserInput({ fullName, email, dateOfBirth });
+      if (editError) {
+        setError(editError);
         return;
       }
 

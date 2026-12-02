@@ -61,3 +61,10 @@ export function calculateAverageScore10(items?: { totalScore: number | null }[] 
   const sum = scored.reduce((acc, it) => acc + (it.totalScore ?? 0), 0);
   return Number((sum / scored.length).toFixed(2));
 }
+
+export function isValidGradeScore(score: number): boolean {
+  if (!Number.isFinite(score) || score < 0 || score > 10) {
+    return false;
+  }
+  return Math.abs(score * 100 - Math.round(score * 100)) < 1e-6;
+}

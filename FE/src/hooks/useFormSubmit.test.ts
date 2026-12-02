@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { runGuardedSubmit } from './useFormSubmit';
+import { runGuardedSubmit, removeFieldError } from './useFormSubmit';
 import { getApiErrorMessage } from '@/services/axiosClient';
 
 describe('runGuardedSubmit', () => {
@@ -86,5 +86,17 @@ describe('runGuardedSubmit', () => {
   it('extracts plain Error message when not an Axios error', () => {
     expect(getApiErrorMessage(new Error('Network down'), 'Fallback')).toBe('Network down');
     expect(getApiErrorMessage(null, 'Fallback')).toBe('Fallback');
+  });
+});
+
+describe('removeFieldError', () => {
+  it('returns the same reference when field is not present', () => {
+    const errors = { email: 'Invalid' };
+    expect(removeFieldError(errors, 'username')).toBe(errors);
+  });
+
+  it('removes only the specified field error', () => {
+    const errors = { email: 'Invalid', username: 'Required' };
+    expect(removeFieldError(errors, 'email')).toEqual({ username: 'Required' });
   });
 });

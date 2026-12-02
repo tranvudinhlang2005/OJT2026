@@ -56,9 +56,16 @@ export function TeacherGradeEntryModal({
             Chuyên cần tối thiểu: {activeClass.minAttendancePct ?? DEFAULT_MIN_ATTENDANCE_PCT}% • Điểm đạt: {activeClass.passScore ?? DEFAULT_PASS_SCORE}
           </p>
           {resultSheet?.returnReason && (
-            <div className="mt-2 flex items-center gap-2 rounded-lg bg-rose-50 p-2 text-xs text-rose-700 border border-rose-200">
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
-              <span>Lý do trả về từ Admin: {resultSheet.returnReason}</span>
+            <div className="mt-2 flex items-start gap-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900 border border-amber-200">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <div className="space-y-0.5">
+                <p className="font-semibold text-amber-900">
+                  Bảng điểm bị trả về yêu cầu chỉnh sửa
+                </p>
+                <p>
+                  <span className="font-semibold">Lý do từ Admin:</span> {resultSheet.returnReason}
+                </p>
+              </div>
             </div>
           )}
           {activeClass.gradingStatus === 'SUBMITTED' && (
@@ -178,7 +185,7 @@ export function TeacherGradeEntryModal({
                     <td className="p-2 text-center">
                       <input
                         type="number"
-                        step="0.1"
+                        step="0.01"
                         min="0"
                         max="10"
                         disabled={isLocked}
@@ -192,7 +199,7 @@ export function TeacherGradeEntryModal({
                     <td className="p-2 text-center">
                       <input
                         type="number"
-                        step="0.1"
+                        step="0.01"
                         min="0"
                         max="10"
                         disabled={isLocked}
@@ -205,7 +212,7 @@ export function TeacherGradeEntryModal({
                     </td>
                     <td className="p-2.5 text-center font-bold text-indigo-700 font-mono">
                       {computedTotal !== null && computedTotal !== undefined
-                        ? computedTotal.toFixed(1)
+                        ? computedTotal.toFixed(2)
                         : '-'}
                     </td>
                     <td className="p-2.5 text-center">

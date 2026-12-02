@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { validateClassDates, validateGradeWeights, validateCreateUserInput } from './validation';
+import {
+  validateClassDates,
+  validateGradeWeights,
+  validateCreateUserInput,
+  validateUpdateUserInput,
+  validatePassword,
+} from './validation';
 
 describe('validateClassDates', () => {
   it('returns null when end date is strictly after start date', () => {
@@ -156,5 +162,46 @@ describe('validateCreateUserInput', () => {
     expect(errors.dateOfBirth).toBeDefined();
     expect(errors.dateOfBirth).toContain('Ngày sinh phải trước ngày hôm nay');
     expect(errors.dateOfBirth).toContain('15/08/2003');
+  });
+});
+
+describe('validatePassword', () => {
+  it('returns null for a valid password', () => {
+    expect(validatePassword('Student@2026')).toBeNull();
+    expect(validatePassword('Password123')).toBeNull();
+  });
+
+  it('returns an error for empty or weak passwords', () => {
+    expect(validatePassword('')).toContain('Mật khẩu không được để trống');
+    expect(validatePassword('Short1a')).toContain('tối thiểu 8 ký tự');
+    expect(validatePassword('lowercase123')).toContain('tối thiểu 8 ký tự');
+  });
+});
+
+describe('validateUpdateUserInput', () => {
+  it('returns null for valid update input', () => {
+    expect(
+      validateUpdateUserInput({
+        fullName: 'Nguyễn Văn Nam',
+        email: 'nam.nguyen@edu.vn',
+        dateOfBirth: '2003-08-15',
+      })
+    ).toBeNull();
+  });
+
+  it('rejects blank fullName, invalid email, and non-past dateOfBirth', () => {
+    expect(
+      validateUpdateUserInput({ fullName: '  ', email: 'nam@edu.vn' })
+    ).toContain('Họ và tên');
+    expect(
+      validateUpdateUserInput({ fullName: 'Nam', email: 'invalid' })
+    ).toContain('Email');
+    expect(
+      validateUpdateUserInput({
+        fullName: 'Nam',
+        email: 'nam@edu.vn',
+        dateOfBirth: '2099-01-01',
+      })
+    ).toContain('Ngày sinh phải trước ngày hôm nay');
   });
 });

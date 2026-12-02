@@ -1,13 +1,16 @@
 import { useReducer, useState, useEffect, useMemo, useCallback, type Dispatch, type SetStateAction } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/contexts/ToastContext';
-import { attendanceService } from '@/services/attendanceService';
+import {
+  attendanceService,
+  resolveNextAttendanceVersion,
+  saveAndLockSessionAttendance,
+} from '@/services/attendanceService';
 import { classService } from '@/services/classService';
-import { getApiErrorMessage } from '@/services/axiosClient';
 import { useWeekNavigation, getWeekGroupKey, type WeekRange } from '@/hooks/useWeekNavigation';
 import {
   useTeacherScheduleQuery,
-  isAttendanceConflict,
+  notifyAttendanceError,
 } from '@/hooks/queries/useTeacherQueries';
 import { toCanonicalAttendanceMark } from '@/constants/status';
 import {
@@ -122,7 +125,7 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
         session.id.startsWith('sched-') || session.id.startsWith('s-') ? '' : session.id;
 
       try {
-        const cleanClassCode = session.className.split(' - ')[0].trim();
+        const cleanClassCode = session.classCode.trim();
         const classes = await classService.getClasses({ keyword: cleanClassCode });
         const matchedClass = classes.find(
           (c) => c.classCode.toLowerCase() === cleanClassCode.toLowerCase()
@@ -131,7 +134,8 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
           const classSessions = await classService.getSessions(matchedClass.id);
           const matchedSession = classSessions.find(
             (s) =>
-              s.sessionDate === session.date && session.time.startsWith(s.startTime.substring(0, 5))
+              s.sessionDate === session.date &&
+              s.startTime.slice(0, 5) === session.startTime.slice(0, 5)
           );
           if (matchedSession) {
             activeSessionId = matchedSession.id;
@@ -289,7 +293,7 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
         sessionVersion,
         buildPayloadItems()
       );
-      setSessionVersion((prev) => (res && typeof res.version === 'number' ? res.version : prev + 1));
+      setSessionVersion((prev) => resolveNextAttendanceVersion(prev, res));
       dispatch({
         type: 'SAVE_ATTENDANCE',
         payload: { sessionId: selectedSession.id, attendanceLocked: false },
@@ -299,13 +303,11 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
         `Đã lưu dữ liệu điểm danh thành công! (${presentCount} có mặt, ${lateCount} muộn, ${absentCount} vắng)`
       );
     } catch (err: unknown) {
-      if (isAttendanceConflict(err)) {
-        toast.warning(
-          'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang để cập nhật dữ liệu mới nhất.'
-        );
-        return;
-      }
-      toast.error(getApiErrorMessage(err, 'Có lỗi khi lưu dữ liệu điểm danh về hệ thống.'));
+      notifyAttendanceError(err, toast, {
+        conflictMessage:
+          'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang để cập nhật dữ liệu mới nhất.',
+        fallbackMessage: 'Có lỗi khi lưu dữ liệu điểm danh về hệ thống.',
+      });
     } finally {
       setIsSaving(false);
     }
@@ -334,12 +336,12 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
 
     try {
       setIsSaving(true);
-      await attendanceService.updateAttendance(
+      await saveAndLockSessionAttendance(
         sessionIdParam,
         sessionVersion,
-        buildPayloadItems()
+        buildPayloadItems(),
+        (nextVersion) => setSessionVersion(nextVersion)
       );
-      await attendanceService.lockAttendance(sessionIdParam);
       const lockedSheet = await attendanceService.getAttendance(sessionIdParam).catch(() => null);
       const lockedAt = lockedSheet?.lockedAt ?? null;
       dispatch({
@@ -352,13 +354,11 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
       await queryClient.invalidateQueries({ queryKey: ['teacher', 'schedule'] });
       toast.success('Đã lưu và khóa điểm danh buổi học thành công!');
     } catch (err: unknown) {
-      if (isAttendanceConflict(err)) {
-        toast.warning(
-          'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang trước khi khóa.'
-        );
-        return;
-      }
-      toast.error(getApiErrorMessage(err, 'Có lỗi khi khóa điểm danh buổi học.'));
+      notifyAttendanceError(err, toast, {
+        conflictMessage:
+          'Dữ liệu điểm danh vừa được cập nhật từ phiên khác. Vui lòng tải lại trang trước khi khóa.',
+        fallbackMessage: 'Có lỗi khi khóa điểm danh buổi học.',
+      });
     } finally {
       setIsSaving(false);
     }

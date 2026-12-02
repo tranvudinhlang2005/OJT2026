@@ -120,13 +120,9 @@ export function ClassDetailModal({
   };
 
   const handleUnlockAttendance = async (sessionId: string, reason: string) => {
-    try {
-      await classService.unlockSessionAttendance(sessionId, reason);
-      toast.success('Đã mở khóa điểm danh thành công.');
-      await loadSessions();
-    } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, 'Lỗi khi mở khóa điểm danh'));
-    }
+    await classService.unlockSessionAttendance(sessionId, reason);
+    toast.success('Đã mở khóa điểm danh thành công.');
+    await loadSessions();
   };
 
   const canEditSessions = canManage && classOffering.status === 'DRAFT';

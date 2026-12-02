@@ -5,6 +5,7 @@ import {
   calculateAccumulatedCredits,
   getAcademicClassification,
   calculateAverageScore10,
+  isValidGradeScore,
 } from './gradeUtils';
 
 describe('gradeUtils', () => {
@@ -136,6 +137,24 @@ describe('gradeUtils', () => {
         { totalScore: 9.0 },
       ];
       expect(calculateAverageScore10(items)).toBe(8.17);
+    });
+  });
+
+  describe('isValidGradeScore', () => {
+    it('accepts scores within 0.00 to 10.00 with up to 2 decimal places', () => {
+      expect(isValidGradeScore(0)).toBe(true);
+      expect(isValidGradeScore(10)).toBe(true);
+      expect(isValidGradeScore(8.25)).toBe(true);
+      expect(isValidGradeScore(1.15)).toBe(true);
+      expect(isValidGradeScore(7.5)).toBe(true);
+    });
+
+    it('rejects out-of-range scores and scores with more than 2 decimal places', () => {
+      expect(isValidGradeScore(-0.01)).toBe(false);
+      expect(isValidGradeScore(10.01)).toBe(false);
+      expect(isValidGradeScore(8.125)).toBe(false);
+      expect(isValidGradeScore(8.001)).toBe(false);
+      expect(isValidGradeScore(Number.NaN)).toBe(false);
     });
   });
 });

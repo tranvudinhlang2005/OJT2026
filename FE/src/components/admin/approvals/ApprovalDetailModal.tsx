@@ -322,10 +322,10 @@ export function ApprovalDetailModal({
                     </td>
                     <td className="px-4 py-2.5 font-medium text-slate-900">{item.fullName}</td>
                     <td className="px-4 py-2.5 text-center font-medium text-slate-700">
-                      {item.midtermScore !== null ? item.midtermScore.toFixed(1) : '—'}
+                      {item.midtermScore !== null ? item.midtermScore.toFixed(2) : '—'}
                     </td>
                     <td className="px-4 py-2.5 text-center font-medium text-slate-700">
-                      {item.finalScore !== null ? item.finalScore.toFixed(1) : '—'}
+                      {item.finalScore !== null ? item.finalScore.toFixed(2) : '—'}
                     </td>
                     <td className="px-4 py-2.5 text-center font-bold text-slate-900">
                       {previewTotal !== null ? previewTotal.toFixed(2) : '—'}

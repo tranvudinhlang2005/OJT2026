@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/contexts/ToastContext';
 import { instructorService, type ClassResultSheet } from '@/services/instructorService';
 import { getApiErrorMessage } from '@/services/axiosClient';
+import { isValidGradeScore } from '@/utils/gradeUtils';
 import {
   useTeacherClasses,
   useTeacherClassResultsQuery,
@@ -106,12 +107,12 @@ export function useTeacherGradesController(): UseTeacherGradesControllerResult {
 
     const invalidScoreItem = Object.entries(scoresDraft).find(([, scores]) => {
       if (scores.midtermScore !== undefined && scores.midtermScore !== null) {
-        if (isNaN(scores.midtermScore) || scores.midtermScore < 0 || scores.midtermScore > 10) {
+        if (!isValidGradeScore(scores.midtermScore)) {
           return true;
         }
       }
       if (scores.finalScore !== undefined && scores.finalScore !== null) {
-        if (isNaN(scores.finalScore) || scores.finalScore < 0 || scores.finalScore > 10) {
+        if (!isValidGradeScore(scores.finalScore)) {
           return true;
         }
       }
@@ -119,7 +120,7 @@ export function useTeacherGradesController(): UseTeacherGradesControllerResult {
     });
 
     if (invalidScoreItem) {
-      toast.error('Điểm thành phần phải nằm trong thang điểm từ 0.0 đến 10.0.');
+      toast.error('Điểm thành phần phải nằm trong thang điểm từ 0.00 đến 10.00 và tối đa 2 chữ số thập phân.');
       return false;
     }
 

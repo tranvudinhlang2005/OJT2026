@@ -39,11 +39,27 @@ export async function runGuardedSubmit<T>(
   }
 }
 
+export function removeFieldError(
+  prev: Record<string, string>,
+  field: string
+): Record<string, string> {
+  if (!(field in prev)) {
+    return prev;
+  }
+  const next = { ...prev };
+  delete next[field];
+  return next;
+}
+
 export function useFormSubmit() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const submittingRef = useRef(false);
+
+  const clearFieldError = useCallback((field: string) => {
+    setFieldErrors((prev) => removeFieldError(prev, field));
+  }, []);
 
   const reset = useCallback(() => {
     submittingRef.current = false;
@@ -79,6 +95,7 @@ export function useFormSubmit() {
     fieldErrors,
     setError,
     setFieldErrors,
+    clearFieldError,
     reset,
     submit,
   };

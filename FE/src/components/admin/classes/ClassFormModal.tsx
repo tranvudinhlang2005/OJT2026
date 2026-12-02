@@ -8,6 +8,7 @@ import type {
   UpdateClassPayload,
 } from '@/types/classOffering';
 import { validateClassDates } from '@/utils/validation';
+import { toVietnamIsoDate } from '@/utils/dateFormat';
 import { ClassGradePolicyFields, type ClassGradePolicy } from './form/ClassGradePolicyFields';
 import { Modal, FormErrorBanner } from '@/components/ui/Modal';
 import { formInputClassName } from '@/utils/formStyles';
@@ -66,10 +67,10 @@ function ClassFormModalContent({
   const [instructorId, setInstructorId] = useState(classOffering?.instructorId || '');
   const [maxCapacity, setMaxCapacity] = useState(classOffering?.maxCapacity ?? 40);
   const [cancelDeadline, setCancelDeadline] = useState(
-    classOffering?.cancelDeadline ? classOffering.cancelDeadline.split('T')[0] : ''
+    toVietnamIsoDate(classOffering?.cancelDeadline)
   );
 
-  const { isSubmitting, error, fieldErrors, setError, setFieldErrors, reset, submit } =
+  const { isSubmitting, error, fieldErrors, setError, clearFieldError, reset, submit } =
     useFormSubmit();
 
   useEffect(() => {
@@ -78,16 +79,6 @@ function ClassFormModalContent({
     if (!selected) return;
     setClassCode((prev) => prev || `${selected.code}.O21`);
   }, [isEdit, courseId, courses]);
-
-  const clearFieldError = (field: string) => {
-    if (fieldErrors[field]) {
-      setFieldErrors((prev) => {
-        const next = { ...prev };
-        delete next[field];
-        return next;
-      });
-    }
-  };
 
   const handleClose = () => {
     reset();
