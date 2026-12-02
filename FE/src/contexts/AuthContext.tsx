@@ -3,6 +3,7 @@ import {
   useContext,
   useReducer,
   useEffect,
+  useRef,
   type ReactNode,
   useCallback,
   useMemo,
@@ -27,16 +28,20 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(authReducer, initialAuthState);
   const queryClient = useQueryClient();
+  const authVersionRef = useRef(0);
 
   const refreshSession = useCallback(async (): Promise<User | null> => {
+    const version = authVersionRef.current;
     try {
       const currentUser = await authService.getCurrentUser();
+      if (authVersionRef.current !== version) return null;
       dispatch({
         type: 'INITIALIZE',
         payload: { user: currentUser },
       });
       return currentUser;
     } catch {
+      if (authVersionRef.current !== version) return null;
       dispatch({
         type: 'INITIALIZE',
         payload: { user: null },
@@ -47,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let isMounted = true;
+    const version = authVersionRef.current;
     const initAuth = async () => {
       authService.getCsrfToken();
       let currentUser: User | null = null;
@@ -55,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         currentUser = null;
       }
-      if (!isMounted) return;
+      if (!isMounted || authVersionRef.current !== version) return;
       dispatch({
         type: 'INITIALIZE',
         payload: { user: currentUser },
@@ -70,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const handleUnauthorized = () => {
+      authVersionRef.current += 1;
       queryClient.clear();
       dispatch({ type: 'LOGOUT' });
     };
@@ -80,17 +87,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [queryClient]);
 
-  const login = useCallback((user: User) => {
-    dispatch({
-      type: 'LOGIN_SUCCESS',
-      payload: { user },
-    });
-  }, []);
+  const login = useCallback(
+    (user: User) => {
+      authVersionRef.current += 1;
+      queryClient.clear();
+      dispatch({
+        type: 'LOGIN_SUCCESS',
+        payload: { user },
+      });
+    },
+    [queryClient]
+  );
 
   const logout = useCallback(async () => {
-    await authService.logout();
-    queryClient.clear();
-    dispatch({ type: 'LOGOUT' });
+    authVersionRef.current += 1;
+    try {
+      await authService.logout();
+    } catch {
+    } finally {
+      queryClient.clear();
+      dispatch({ type: 'LOGOUT' });
+    }
   }, [queryClient]);
 
   const value = useMemo(

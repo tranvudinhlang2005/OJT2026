@@ -39,7 +39,9 @@ export function ScheduleSessionStats({
           {weekOffset === null ? 'Tổng số buổi giảng dạy' : 'Tổng số buổi tuần này'}
         </span>
         <p className="mt-2 text-2xl font-bold text-slate-900">{sessionsCount} buổi dạy</p>
-        <p className="mt-1 text-xs text-slate-500">{sessionsCount * 4} tiết giảng dạy</p>
+        <p className="mt-1 text-xs text-slate-500">
+          Hoàn tất {sessionsCount - pendingCount}/{sessionsCount} buổi
+        </p>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -47,7 +49,9 @@ export function ScheduleSessionStats({
           Tỉ lệ hoàn thành điểm danh
         </span>
         <p className="mt-2 text-2xl font-bold text-emerald-600">{completionPct}%</p>
-        <p className="mt-1 text-xs text-emerald-600 font-medium">Đạt chuẩn quy định học vụ</p>
+        <p className="mt-1 text-xs text-slate-500">
+          {pendingCount > 0 ? `Còn ${pendingCount} buổi chưa điểm danh` : 'Đã hoàn tất điểm danh'}
+        </p>
       </div>
     </div>
   );

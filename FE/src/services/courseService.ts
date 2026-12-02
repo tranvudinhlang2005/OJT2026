@@ -1,5 +1,5 @@
 import { axiosClient } from './axiosClient';
-import { normalizePageRequest, toPageResult } from './apiUtils';
+import { extractItems, normalizePageRequest, toPageResult } from './apiUtils';
 import { LOOKUP_PAGE_SIZE, type PageRequest, type PageResult } from '../types/pagination';
 import type { CourseItem, CreateCoursePayload, UpdateCoursePayload, CourseFilter } from '../types/course';
 
@@ -63,7 +63,7 @@ export const courseService = {
   async getCourses(filter: CourseFilter = {}): Promise<CourseItem[]> {
     const params = buildCourseQueryParams(filter, { page: 0, size: LOOKUP_PAGE_SIZE });
     const res = await axiosClient.get<PageResponse<BackendCourseResponse>>('/courses', { params });
-    const items = res.data?.items || [];
+    const items = extractItems<BackendCourseResponse>(res.data);
     return items.map(mapCourse);
   },
 

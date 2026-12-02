@@ -1,5 +1,5 @@
 import { axiosClient } from './axiosClient';
-import { normalizePageRequest, toPageResult } from './apiUtils';
+import { normalizePageRequest, toNullableNumber, toPageResult } from './apiUtils';
 import { LOOKUP_PAGE_SIZE, type PageRequest, type PageResult } from '../types/pagination';
 import type { StudentProfile, StudentEnrollment, StudentResult } from '../types/student';
 
@@ -106,13 +106,13 @@ export const studentService = {
         courseCode: r.courseCode,
         courseName: r.courseName,
         semester: r.semester,
-        midtermScore: r.midtermScore !== null ? Number(r.midtermScore) : null,
-        finalScore: r.finalScore !== null ? Number(r.finalScore) : null,
-        totalScore: r.totalScore !== null ? Number(r.totalScore) : null,
-        attendanceRate: r.attendanceRate !== null ? Number(r.attendanceRate) : null,
+        midtermScore: toNullableNumber(r.midtermScore),
+        finalScore: toNullableNumber(r.finalScore),
+        totalScore: toNullableNumber(r.totalScore),
+        attendanceRate: toNullableNumber(r.attendanceRate),
         finalStatus: r.finalStatus,
-        minAttendancePct: r.minAttendancePct !== undefined ? Number(r.minAttendancePct) : undefined,
-        credits: r.credits !== undefined ? Number(r.credits) : undefined,
+        minAttendancePct: toNullableNumber(r.minAttendancePct) ?? undefined,
+        credits: toNullableNumber(r.credits) ?? undefined,
       }),
       normalized.page,
       normalized.size

@@ -1,5 +1,5 @@
 import { axiosClient } from './axiosClient';
-import { toPageResult } from './apiUtils';
+import { extractItems, normalizePageRequest, toNullableNumber, toPageResult } from './apiUtils';
 import type { PageRequest, PageResult } from '../types/pagination';
 import type { ClassOffering } from '../types/classOffering';
 import type {
@@ -59,29 +59,53 @@ export const approvalService = {
     filter: ApprovalFilter = {},
     pageReq?: PageRequest
   ): Promise<PageResult<ApprovalSummaryItem>> {
+    const normalized = normalizePageRequest(pageReq);
+
+    if (filter.gradingStatus === 'DRAFT') {
+      const classes = await classService.getClasses({
+        semester: filter.semester,
+        keyword: filter.keyword,
+        gradingStatus: 'DRAFT',
+      });
+      const returnedClasses = classes.filter(
+        (cls) => cls.gradingStatus === 'DRAFT' && Boolean(cls.returnReason)
+      );
+      const start = normalized.page * normalized.size;
+      const pageItems = returnedClasses
+        .slice(start, start + normalized.size)
+        .map(mapClassToApprovalSummary);
+
+      return toPageResult(
+        {
+          items: pageItems,
+          page: normalized.page,
+          size: normalized.size,
+          totalElements: returnedClasses.length,
+          totalPages:
+            returnedClasses.length > 0 ? Math.ceil(returnedClasses.length / normalized.size) : 0,
+        },
+        (item) => item,
+        normalized.page,
+        normalized.size
+      );
+    }
+
     const paged = await classService.getClassesPaged(
       {
         semester: filter.semester,
         keyword: filter.keyword,
         gradingStatus:
-          filter.gradingStatus && filter.gradingStatus !== 'ALL' && filter.gradingStatus !== 'DRAFT'
+          filter.gradingStatus && filter.gradingStatus !== 'ALL'
             ? filter.gradingStatus
             : undefined,
       },
-      pageReq
+      normalized
     );
-
-    const filtered = paged.items.filter((cls) => {
-      if (filter.gradingStatus === 'DRAFT') {
-        return cls.gradingStatus === 'DRAFT' && Boolean(cls.returnReason);
-      }
-      return true;
-    });
 
     return toPageResult(
       {
         ...paged,
-        items: filtered.map(mapClassToApprovalSummary),
+        items: paged.items.map(mapClassToApprovalSummary),
       },
       (item) => item,
       paged.page,
@@ -133,15 +157,15 @@ export const approvalService = {
     ]);
 
     const res = resultsRes.data;
-    const rawItems: ClassResultItem[] = (res.items || []).map((it) => ({
+    const rawItems: ClassResultItem[] = extractItems<BackendClassResultsResponse['items'][number]>(res).map((it) => ({
       studentId: String(it.studentId),
       studentCode: it.studentCode,
       fullName: it.fullName,
       enrollmentStatus: it.enrollmentStatus,
-      midtermScore: it.midtermScore !== null ? Number(it.midtermScore) : null,
-      finalScore: it.finalScore !== null ? Number(it.finalScore) : null,
-      totalScore: it.totalScore !== null ? Number(it.totalScore) : null,
-      attendanceRate: it.attendanceRate !== null ? Number(it.attendanceRate) : null,
+      midtermScore: toNullableNumber(it.midtermScore),
+      finalScore: toNullableNumber(it.finalScore),
+      totalScore: toNullableNumber(it.totalScore),
+      attendanceRate: toNullableNumber(it.attendanceRate),
       finalStatus: it.finalStatus,
     }));
 

@@ -1,5 +1,5 @@
 import { axiosClient } from './axiosClient';
-import { normalizePageRequest, toPageResult } from './apiUtils';
+import { extractItems, normalizePageRequest, toNullableNumber, toPageResult } from './apiUtils';
 import { LOOKUP_PAGE_SIZE, type PageRequest, type PageResult } from '../types/pagination';
 import type { ClassStatus } from '../types/classOffering';
 import type {
@@ -90,7 +90,7 @@ function mapDashboardClass(
     status: c.status,
     enrolledCount: c.enrolledCount,
     maxCapacity: c.maxCapacity,
-    completionRate: c.completionRate !== null ? Number(c.completionRate) : null,
+    completionRate: toNullableNumber(c.completionRate),
   };
 }
 
@@ -101,8 +101,8 @@ function mapGradeAuditLog(l: BackendGradeAuditLogResponse, idx: number): GradeAu
     classCode: l.classCode,
     studentCode: l.studentCode,
     scoreType: l.scoreType,
-    oldScore: l.oldScore !== null ? Number(l.oldScore) : null,
-    newScore: l.newScore !== null ? Number(l.newScore) : null,
+    oldScore: toNullableNumber(l.oldScore),
+    newScore: toNullableNumber(l.newScore),
     changedBy: l.changedBy,
     reason: l.reason,
   };
@@ -132,9 +132,9 @@ export const dashboardService = {
     return {
       classCountsByStatus: classCounts,
       totalEnrollments: Number(data.totalEnrollments || 0),
-      fillRate: data.fillRate !== null ? Number(data.fillRate) : null,
-      completionRate: data.completionRate !== null ? Number(data.completionRate) : null,
-      averageAttendanceRate: data.averageAttendanceRate !== null ? Number(data.averageAttendanceRate) : null,
+      fillRate: toNullableNumber(data.fillRate),
+      completionRate: toNullableNumber(data.completionRate),
+      averageAttendanceRate: toNullableNumber(data.averageAttendanceRate),
       totalClasses,
     };
   },
@@ -163,7 +163,7 @@ export const dashboardService = {
       '/dashboard/classes',
       { params }
     );
-    const items = res.data?.items || [];
+    const items = extractItems<BackendDashboardClassResponse>(res.data);
     return items.map((c) => mapDashboardClass(c, filter));
   },
 
@@ -186,7 +186,8 @@ export const dashboardService = {
       ACCESS_DENIED: data.counts?.ACCESS_DENIED || 0,
     };
 
-    const recentEvents = (data.recentEvents || []).map((e, idx) => ({
+    const rawEvents = Array.isArray(data.recentEvents) ? data.recentEvents : [];
+    const recentEvents = rawEvents.map((e, idx) => ({
       id: `sec-${idx}-${e.createdAt}`,
       createdAt: e.createdAt,
       action: e.action,
@@ -221,7 +222,7 @@ export const dashboardService = {
       '/audit/grade-logs',
       { params }
     );
-    const mapped = (res.data?.items || []).map(mapGradeAuditLog);
+    const mapped = extractItems<BackendGradeAuditLogResponse>(res.data).map(mapGradeAuditLog);
     return toPageResult(
       {
         ...res.data,
@@ -243,7 +244,7 @@ export const dashboardService = {
     if (to) params.to = to;
 
     const res = await axiosClient.get<PageResponse<BackendGradeAuditLogResponse>>('/audit/grade-logs', { params });
-    const items = res.data?.items || [];
+    const items = extractItems<BackendGradeAuditLogResponse>(res.data);
 
     return items.map(mapGradeAuditLog);
   },

@@ -35,7 +35,10 @@ export const queryKeys = {
     detail: (id: string) => ['classes', 'detail', id] as const,
     roster: (id: string) => ['classes', 'roster', id] as const,
     sessions: (id: string) => ['classes', 'sessions', id] as const,
-    instructorsLookup: () => ['classes', 'lookup', 'instructors'] as const,
+    instructorsLookup: (courseId?: string) =>
+      courseId
+        ? (['classes', 'lookup', 'instructors', courseId] as const)
+        : (['classes', 'lookup', 'instructors'] as const),
     coursesLookup: () => ['classes', 'lookup', 'courses'] as const,
     roomsLookup: () => ['classes', 'lookup', 'rooms'] as const,
   },
@@ -70,9 +73,12 @@ export const queryKeys = {
     all: ['student'] as const,
     profile: () => ['student', 'profile'] as const,
     schedule: (from?: string, to?: string) => ['student', 'schedule', { from, to }] as const,
-    openClasses: (page?: PageRequest) => ['student', 'open-classes', page] as const,
+    openClasses: (page?: PageRequest, filter?: { keyword?: string; semester?: string }) =>
+      ['student', 'open-classes', page, filter] as const,
     enrollments: (status?: string, page?: PageRequest) =>
       ['student', 'enrollments', { status, page }] as const,
+    enrolledLookup: () => ['student', 'enrollments', 'lookup-all'] as const,
     results: (page?: PageRequest) => ['student', 'results', page] as const,
+    allResults: () => ['student', 'results', 'all'] as const,
   },
 } as const;

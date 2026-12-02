@@ -139,7 +139,8 @@ export function ClassTable({
                       <span className="font-semibold text-indigo-700 text-sm">{cls.classCode}</span>
                       <span className="text-slate-900 font-medium">{cls.course.name}</span>
                       <span className="text-xs text-slate-500">
-                        {cls.course.code} • {cls.course.credits} tín chỉ
+                        {cls.course.code}
+                        {cls.course.credits > 0 ? ` • ${cls.course.credits} tín chỉ` : ''}
                       </span>
                     </div>
                   </td>

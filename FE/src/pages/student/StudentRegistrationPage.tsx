@@ -22,7 +22,6 @@ export default function StudentRegistrationPage() {
     registeredEnrollments,
     filteredEnrollments,
     registeredClassIds,
-    totalCredits,
     openPagination,
     enrollmentsPagination,
     registeringClass,
@@ -36,10 +35,7 @@ export default function StudentRegistrationPage() {
 
   return (
     <div className="space-y-6">
-      <RegistrationHeroBanner
-        totalCredits={totalCredits}
-        registeredCount={registeredEnrollments.length}
-      />
+      <RegistrationHeroBanner registeredCount={registeredEnrollments.length} />
 
       <div className="flex border-b border-slate-200 gap-4">
         <button

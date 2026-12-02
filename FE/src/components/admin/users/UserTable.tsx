@@ -14,6 +14,7 @@ import { Pagination, type PaginationProps } from '../../ui/Pagination';
 
 interface UserTableProps {
   users: ManagedUser[];
+  currentAdminId?: string;
   currentAdminUsername?: string;
   pagination?: PaginationProps;
   onEdit: (user: ManagedUser) => void;
@@ -26,6 +27,7 @@ interface UserTableProps {
 
 export const UserTable: React.FC<UserTableProps> = ({
   users,
+  currentAdminId,
   currentAdminUsername = 'admin',
   pagination,
   onEdit,
@@ -123,13 +125,17 @@ export const UserTable: React.FC<UserTableProps> = ({
               </tr>
             ) : (
               users.map((user, idx) => {
-                const isSelf = user.username === currentAdminUsername;
+                const isSelf = Boolean(
+                  currentAdminId
+                    ? user.id === currentAdminId
+                    : currentAdminUsername && user.username === currentAdminUsername
+                );
                 const isDefaultAdmin = user.username === 'admin';
                 const isTemporarilyLocked = Boolean(user.lockedUntil && new Date(user.lockedUntil).getTime() > nowTimestamp);
 
                 let profileInfo = '-';
                 if (user.role === 'INSTRUCTOR' && user.instructorProfile) {
-                  profileInfo = `Mã: ${user.instructorProfile.instructorCode} • Khoa: ${user.instructorProfile.department}`;
+                  profileInfo = `Mã: ${user.instructorProfile.instructorCode} • Khoa: ${user.instructorProfile.department || 'Chưa cập nhật'}`;
                 } else if (user.role === 'STUDENT' && user.studentProfile) {
                   profileInfo = `MSSV: ${user.studentProfile.studentCode} • Lớp: ${user.studentProfile.homeroomClass || 'Chưa gán'}`;
                 }

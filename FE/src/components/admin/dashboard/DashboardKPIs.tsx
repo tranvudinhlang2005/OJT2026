@@ -1,16 +1,16 @@
-import { Users, TrendingUp, Award, BookOpen, GraduationCap, UserCheck } from 'lucide-react';
+import { Users, TrendingUp, Award, BookOpen, UserCheck } from 'lucide-react';
 import type { DashboardSummary, DashboardClassItem } from '../../../types/dashboard';
-import { formatPct } from '../../../utils/formatPct';
+import { formatPercentage, formatRatioPct } from '../../../utils/formatPct';
 
 interface DashboardKPIsProps {
   summary: DashboardSummary;
   classes?: DashboardClassItem[];
 }
 
-export function DashboardKPIs({ summary, classes = [] }: DashboardKPIsProps) {
-  const fillRatePct = formatPct(summary.fillRate);
-  const completionRatePct = formatPct(summary.completionRate);
-  const attendanceRatePct = formatPct(summary.averageAttendanceRate);
+export function DashboardKPIs({ summary }: DashboardKPIsProps) {
+  const fillRatePct = formatRatioPct(summary.fillRate);
+  const completionRatePct = formatRatioPct(summary.completionRate);
+  const attendanceRatePct = formatPercentage(summary.averageAttendanceRate);
 
   const activeClassesCount =
     (summary.classCountsByStatus.OPEN || 0) +
@@ -21,20 +21,10 @@ export function DashboardKPIs({ summary, classes = [] }: DashboardKPIsProps) {
       ? Math.round((activeClassesCount / summary.totalClasses) * 100)
       : 0;
 
-  const totalCapacity = classes.reduce(
-    (acc, c) => acc + (c.maxCapacity || 0),
-    0
-  );
-
   const avgEnrollment =
     summary.totalClasses > 0
       ? (summary.totalEnrollments / summary.totalClasses).toFixed(1)
       : '0';
-
-  const capacityFillPct =
-    totalCapacity > 0
-      ? Math.min(Math.round((summary.totalEnrollments / totalCapacity) * 100), 100)
-      : 0;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 items-stretch">
@@ -45,7 +35,7 @@ export function DashboardKPIs({ summary, classes = [] }: DashboardKPIsProps) {
               Tỷ lệ lấp đầy
             </p>
             <p className="mt-2 text-3xl font-extrabold tracking-tight text-indigo-600">
-              {fillRatePct !== null ? `${fillRatePct}%` : `${capacityFillPct}%`}
+              {fillRatePct !== null ? `${fillRatePct}%` : 'N/A'}
             </p>
           </div>
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
@@ -57,7 +47,7 @@ export function DashboardKPIs({ summary, classes = [] }: DashboardKPIsProps) {
             <div
               className="h-full rounded-full bg-indigo-600 transition-all duration-500"
               style={{
-                width: `${Math.min(Number(fillRatePct ?? capacityFillPct), 100)}%`,
+                width: `${Math.min(Number(fillRatePct ?? 0), 100)}%`,
               }}
             ></div>
           </div>
@@ -147,64 +137,32 @@ export function DashboardKPIs({ summary, classes = [] }: DashboardKPIsProps) {
         </div>
       </div>
 
-      {completionRatePct !== null ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-md">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Tỷ lệ đạt (Pass)
-              </p>
-              <p className="mt-2 text-3xl font-extrabold tracking-tight text-blue-600">
-                {completionRatePct}%
-              </p>
-            </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <Award className="h-6 w-6" />
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-blue-500 transition-all duration-500"
-                style={{ width: `${Math.min(Number(completionRatePct), 100)}%` }}
-              ></div>
-            </div>
-            <p className="mt-2 text-[11px] text-slate-500">
-              Lớp đã chốt kết quả
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-md">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Tỷ lệ đạt (Pass)
+            </p>
+            <p className="mt-2 text-3xl font-extrabold tracking-tight text-blue-600">
+              {completionRatePct !== null ? `${completionRatePct}%` : 'N/A'}
             </p>
           </div>
-        </div>
-      ) : (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-md">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Tổng sức chứa
-              </p>
-              <p className="mt-2 text-3xl font-extrabold tracking-tight text-blue-600">
-                {totalCapacity > 0
-                  ? totalCapacity.toLocaleString('vi-VN')
-                  : '0'}{' '}
-                <span className="text-sm font-semibold text-slate-500">chỗ</span>
-              </p>
-            </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <GraduationCap className="h-6 w-6" />
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-blue-500 transition-all duration-500"
-                style={{ width: `${capacityFillPct}%` }}
-              ></div>
-            </div>
-            <p className="mt-2 text-[11px] text-slate-500">
-              Tối đa {summary.totalClasses} lớp học
-            </p>
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <Award className="h-6 w-6" />
           </div>
         </div>
-      )}
+        <div className="mt-3">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full bg-blue-500 transition-all duration-500"
+              style={{ width: `${Math.min(Number(completionRatePct ?? 0), 100)}%` }}
+            ></div>
+          </div>
+          <p className="mt-2 text-[11px] text-slate-500">
+            {completionRatePct !== null ? 'Lớp đã chốt kết quả' : 'Chưa có dữ liệu'}
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

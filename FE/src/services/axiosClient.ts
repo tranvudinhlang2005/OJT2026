@@ -100,6 +100,7 @@ export function getApiErrorDetails(error: unknown, fallback = 'Đã có lỗi x�
         fieldErrors,
       };
     }
+    return { message: fallback, fieldErrors: {} };
   }
   if (error instanceof Error) {
     return { message: error.message, fieldErrors: {} };

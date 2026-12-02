@@ -305,4 +305,66 @@ describe('userService', () => {
       ).rejects.toThrow('Lỗi cập nhật giảng viên');
     });
   });
+
+  describe('truthful profile enrichment', () => {
+    it('does not inject Vietnamese placeholder strings into student or instructor profiles', async () => {
+      vi.mocked(axiosClient.get)
+        .mockResolvedValueOnce({
+          data: {
+            items: [
+              {
+                id: 11,
+                username: 'sv_blank',
+                email: 'sv_blank@test.com',
+                fullName: 'Blank Student',
+                role: 'STUDENT',
+                isActive: true,
+              },
+              {
+                id: 12,
+                username: 'gv_blank',
+                email: 'gv_blank@test.com',
+                fullName: 'Blank Instructor',
+                role: 'INSTRUCTOR',
+                isActive: true,
+              },
+            ],
+            totalElements: 2,
+            totalPages: 1,
+            page: 0,
+            size: 100,
+          },
+        })
+        .mockResolvedValueOnce({
+          data: {
+            items: [
+              {
+                id: 101,
+                userId: 11,
+                studentCode: 'SV011',
+                homeroomClass: undefined,
+                status: 'ACTIVE',
+              },
+            ],
+          },
+        })
+        .mockResolvedValueOnce({
+          data: {
+            items: [
+              {
+                id: 202,
+                userId: 12,
+                instructorCode: 'GV012',
+                department: '',
+                isActive: true,
+              },
+            ],
+          },
+        });
+
+      const users = await userService.getUsers();
+      expect(users[0].studentProfile?.homeroomClass).toBeUndefined();
+      expect(users[1].instructorProfile?.department).toBe('');
+    });
+  });
 });

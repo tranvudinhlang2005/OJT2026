@@ -121,6 +121,7 @@ export default function UsersPage() {
 
       <UserTable
         users={users}
+        currentAdminId={currentAuthUser?.id || ''}
         currentAdminUsername={currentAuthUser?.username || ''}
         pagination={pagination.toPaginationProps(pagedData)}
         onEdit={(user) => setSelectedUserForEdit(user)}

@@ -112,6 +112,22 @@ export default function StudentProfilePage() {
 
   const p = profile!;
 
+  const statusMeta =
+    p.status === 'ACTIVE'
+      ? {
+          label: 'Đang học',
+          badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        }
+      : p.status === 'SUSPENDED'
+      ? {
+          label: 'Đang bị đình chỉ',
+          badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+        }
+      : {
+          label: p.status === 'INACTIVE' ? 'Ngừng học' : p.status,
+          badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+        };
+
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
@@ -123,13 +139,19 @@ export default function StudentProfilePage() {
             <div>
               <div className="flex items-center gap-2.5">
                 <h1 className="text-2xl font-bold text-slate-900">{p.fullName}</h1>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  {p.status === 'ACTIVE' ? 'Đang học' : p.status}
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold border ${statusMeta.badgeClass}`}
+                >
+                  {p.status === 'ACTIVE' ? (
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                  ) : (
+                    <AlertCircle className="h-3.5 w-3.5" />
+                  )}
+                  {statusMeta.label}
                 </span>
               </div>
               <p className="text-sm font-mono text-slate-500 mt-0.5">
-                MSSV: <strong className="text-slate-800">{p.studentCode}</strong> | Lớp sinh hoạt: {p.homeroomClass}
+                MSSV: <strong className="text-slate-800">{p.studentCode}</strong> | Lớp sinh hoạt: {p.homeroomClass || 'Chưa gán'}
               </p>
             </div>
           </div>
@@ -154,12 +176,12 @@ export default function StudentProfilePage() {
             </div>
             <div>
               <dt className="text-slate-400">Lớp sinh hoạt</dt>
-              <dd className="mt-1 font-semibold text-slate-800 text-sm">{p.homeroomClass}</dd>
+              <dd className="mt-1 font-semibold text-slate-800 text-sm">{p.homeroomClass || 'Chưa gán'}</dd>
             </div>
             <div>
               <dt className="text-slate-400">Trạng thái học vụ</dt>
               <dd className="mt-1 font-semibold text-slate-800 text-sm">
-                {p.status === 'ACTIVE' ? 'Đang theo học' : p.status}
+                {statusMeta.label}
               </dd>
             </div>
           </dl>

@@ -1,4 +1,5 @@
 import { useState, useEffect, type FormEvent } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Edit, GraduationCap } from 'lucide-react';
 import type {
   ClassOffering,
@@ -7,6 +8,8 @@ import type {
   InstructorSummary,
   UpdateClassPayload,
 } from '@/types/classOffering';
+import { classService } from '@/services/classService';
+import { queryKeys } from '@/queries/queryKeys';
 import { validateClassDates } from '@/utils/validation';
 import { toVietnamIsoDate } from '@/utils/dateFormat';
 import { ClassGradePolicyFields, type ClassGradePolicy } from './form/ClassGradePolicyFields';
@@ -92,13 +95,15 @@ function ClassFormModalContent({
     midtermWeight: classOffering?.midtermWeight ?? selectedCourse?.midtermWeight ?? 0.3,
     finalWeight: classOffering?.finalWeight ?? selectedCourse?.finalWeight ?? 0.7,
   };
-  const qualifiedInstructors = instructors.filter(
-    (inst) =>
-      inst.teachingActive &&
-      (!courseId ||
-        inst.teachableCourses.includes(courseId) ||
-        (selectedCourse && inst.teachableCourses.includes(selectedCourse.code)))
-  );
+  const { data: courseQualifiedInstructors } = useQuery({
+    queryKey: queryKeys.classes.instructorsLookup(courseId),
+    queryFn: () => classService.getInstructors({ courseId, isActive: true }),
+    enabled: !isEdit && Boolean(courseId),
+  });
+
+  const qualifiedInstructors = !isEdit && courseId
+    ? (courseQualifiedInstructors ?? []).filter((inst) => inst.teachingActive)
+    : instructors.filter((inst) => inst.teachingActive);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

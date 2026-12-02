@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { userService } from '@/services/userService';
 import { getApiErrorMessage } from '@/services/axiosClient';
@@ -15,18 +16,19 @@ import type { PageRequest } from '@/types/pagination';
 export function useUsersPagedQuery(filter: UserFilter, pageReq: PageRequest) {
   const { toast } = useToast();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.users.list(filter, pageReq),
-    queryFn: async () => {
-      try {
-        return await userService.getUsersPaged(filter, pageReq);
-      } catch (err) {
-        toast.error('Không thể tải danh sách tài khoản');
-        throw err;
-      }
-    },
+    queryFn: () => userService.getUsersPaged(filter, pageReq),
     placeholderData: keepPreviousData,
   });
+
+  useEffect(() => {
+    if (query.error) {
+      toast.error('Không thể tải danh sách tài khoản');
+    }
+  }, [query.error, toast]);
+
+  return query;
 }
 
 export function useUsersStatsQuery() {

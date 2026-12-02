@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizePageRequest, toPageResult } from './apiUtils';
+import { extractItems, normalizePageRequest, toNullableNumber, toPageResult } from './apiUtils';
 import { DEFAULT_PAGE_SIZE } from '../types/pagination';
 
 describe('apiUtils', () => {
@@ -69,6 +69,27 @@ describe('apiUtils', () => {
       expect(result.items).toEqual([]);
       expect(result.size).toBe(10);
       expect(result.totalPages).toBe(0);
+    });
+  });
+
+  describe('extractItems', () => {
+    it('extracts arrays safely from raw array, paged object, or malformed shapes', () => {
+      expect(extractItems([1, 2])).toEqual([1, 2]);
+      expect(extractItems({ items: ['a', 'b'] })).toEqual(['a', 'b']);
+      expect(extractItems({ items: 'not-an-array' })).toEqual([]);
+      expect(extractItems(null)).toEqual([]);
+      expect(extractItems(undefined)).toEqual([]);
+    });
+  });
+
+  describe('toNullableNumber', () => {
+    it('returns null for nullish, empty, or non-finite values and parses valid numbers', () => {
+      expect(toNullableNumber(null)).toBeNull();
+      expect(toNullableNumber(undefined)).toBeNull();
+      expect(toNullableNumber('')).toBeNull();
+      expect(toNullableNumber('abc')).toBeNull();
+      expect(toNullableNumber(0)).toBe(0);
+      expect(toNullableNumber('8.5')).toBe(8.5);
     });
   });
 });

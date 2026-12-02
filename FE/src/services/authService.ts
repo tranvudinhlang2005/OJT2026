@@ -17,14 +17,13 @@ export interface AuthUserResponse {
 
 function mapAuthUser(
   data: AuthUserResponse,
-  fallbackUsername?: string,
-  fallbackEmail = 'user@edu.vn'
+  fallbackUsername?: string
 ): User {
   return {
     id: String(data.userId),
     username: data.username || fallbackUsername,
     name: data.fullName,
-    email: data.email || fallbackEmail,
+    email: data.email || '',
     role: data.role,
   };
 }
@@ -40,11 +39,7 @@ export const authService = {
   async login(credentials: LoginCredentials): Promise<User> {
     await this.getCsrfToken();
     const response = await axiosClient.post<AuthUserResponse>('/auth/login', credentials);
-    return mapAuthUser(
-      response.data,
-      credentials.username,
-      `${credentials.username}@edu.vn`
-    );
+    return mapAuthUser(response.data, credentials.username);
   },
 
   async logout(): Promise<void> {

@@ -7,24 +7,20 @@ import {
   Filter,
 } from 'lucide-react';
 import { calculateAverageScore10 } from '../../utils/gradeUtils';
-import { DEFAULT_COURSE_CREDITS, DEFAULT_MIN_ATTENDANCE_PCT } from '../../constants/academic';
+import { DEFAULT_MIN_ATTENDANCE_PCT } from '../../constants/academic';
 import { usePagination } from '../../hooks/usePagination';
-import { useStudentResultsPagedQuery } from '../../hooks/queries/useStudentQueries';
+import { useStudentAllResultsQuery } from '../../hooks/queries/useStudentQueries';
 import { Pagination } from '../../components/ui/Pagination';
 
 export default function StudentGradesPage() {
   const [selectedSemester, setSelectedSemester] = useState('ALL');
   const pagination = usePagination();
-  const { data: pagedResults, isLoading: loading } = useStudentResultsPagedQuery({
-    page: pagination.page,
-    size: pagination.size,
-  });
-  const results = useMemo(() => pagedResults?.items ?? [], [pagedResults]);
+  const { data: allResults, isLoading: loading } = useStudentAllResultsQuery();
+  const results = useMemo(() => (Array.isArray(allResults) ? allResults : []), [allResults]);
 
-  const resultsWithCredits = useMemo(() => {
+  const normalizedResults = useMemo(() => {
     return results.map((r) => ({
       ...r,
-      credits: r.credits ?? DEFAULT_COURSE_CREDITS,
       minAttendancePct: r.minAttendancePct ?? DEFAULT_MIN_ATTENDANCE_PCT,
     }));
   }, [results]);
@@ -35,9 +31,26 @@ export default function StudentGradesPage() {
   }, [results]);
 
   const filteredGrades = useMemo(() => {
-    if (selectedSemester === 'ALL') return resultsWithCredits;
-    return resultsWithCredits.filter((g) => g.semester === selectedSemester);
-  }, [resultsWithCredits, selectedSemester]);
+    if (selectedSemester === 'ALL') return normalizedResults;
+    return normalizedResults.filter((g) => g.semester === selectedSemester);
+  }, [normalizedResults, selectedSemester]);
+
+  const pagedFilteredGrades = useMemo(() => {
+    const start = pagination.page * pagination.size;
+    return filteredGrades.slice(start, start + pagination.size);
+  }, [filteredGrades, pagination.page, pagination.size]);
+
+  const gradesPageMeta = useMemo(
+    () => ({
+      items: pagedFilteredGrades,
+      page: pagination.page,
+      size: pagination.size,
+      totalElements: filteredGrades.length,
+      totalPages:
+        filteredGrades.length > 0 ? Math.ceil(filteredGrades.length / pagination.size) : 0,
+    }),
+    [pagedFilteredGrades, pagination.page, pagination.size, filteredGrades.length]
+  );
 
   const averageScore10 = useMemo(() => {
     return calculateAverageScore10(filteredGrades).toFixed(2);
@@ -183,7 +196,7 @@ export default function StudentGradesPage() {
                   </td>
                 </tr>
               ) : (
-                filteredGrades.map((item) => (
+                pagedFilteredGrades.map((item) => (
                   <tr key={item.classId} className="hover:bg-slate-50/70 transition">
                     <td className="px-4 py-3.5 font-mono text-xs font-semibold text-slate-700">
                       {item.courseCode}
@@ -257,7 +270,7 @@ export default function StudentGradesPage() {
           </table>
         </div>
         <div className="px-4 pb-4">
-          <Pagination {...pagination.toPaginationProps(pagedResults)} />
+          <Pagination {...pagination.toPaginationProps(gradesPageMeta)} />
         </div>
       </div>
     </div>

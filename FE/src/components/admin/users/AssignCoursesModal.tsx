@@ -3,6 +3,7 @@ import { BookOpen, Check, Loader2 } from 'lucide-react';
 import type { ManagedUser } from '../../../types/user';
 import type { CourseItem } from '../../../types/course';
 import { userService } from '../../../services/userService';
+import { getApiErrorMessage } from '../../../services/axiosClient';
 import { courseService } from '../../../services/courseService';
 import { Modal, FormErrorBanner } from '../../ui/Modal';
 import { Button } from '../../ui/Button';
@@ -62,7 +63,7 @@ const AssignCoursesModalContent: React.FC<{
         }
       } catch (err: unknown) {
         if (isMounted) {
-          setError(err instanceof Error ? err.message : 'Không thể tải danh sách môn học');
+          setError(getApiErrorMessage(err, 'Không thể tải danh sách môn học'));
         }
       } finally {
         if (isMounted) setIsLoading(false);

@@ -56,15 +56,18 @@ export function AttendanceSheetModal({
   };
 
   const handleSave = async () => {
-    await saveAttendance({
-      version,
-      items: students.map((s) => ({
-        studentId: Number(s.studentId),
-        status: s.status || 'PRESENT',
-        remarks: s.remarks,
-      })),
-    });
-    onClose();
+    try {
+      await saveAttendance({
+        version,
+        items: students.map((s) => ({
+          studentId: Number(s.studentId),
+          status: s.status || 'PRESENT',
+          remarks: s.remarks,
+        })),
+      });
+      onClose();
+    } catch {
+    }
   };
 
   const handleLock = async () => {
@@ -75,8 +78,20 @@ export function AttendanceSheetModal({
     ) {
       return;
     }
-    await lockAttendance();
-    onClose();
+    try {
+      if (students.length > 0) {
+        await saveAttendance({
+          version,
+          items: students.map((s) => ({
+            studentId: Number(s.studentId),
+            status: s.status || 'PRESENT',
+            remarks: s.remarks,
+          })),
+        });
+      }
+      await lockAttendance();
+    } catch {
+    }
   };
 
   if (!session) return null;
@@ -89,6 +104,7 @@ export function AttendanceSheetModal({
       isOpen={isOpen}
       onClose={onClose}
       maxWidth="4xl"
+      disableClose={isSaving || isLocking}
       title={
         <div>
           <div className="flex items-center gap-2">
@@ -112,9 +128,9 @@ export function AttendanceSheetModal({
         </div>
       }
       footer={
-        <div className="w-full flex items-center justify-between">
-          <div>
-            {!isLocked && (
+        !isLocked ? (
+          <div className="w-full flex items-center justify-between">
+            <div>
               <Button
                 variant="warning"
                 size="sm"
@@ -125,14 +141,17 @@ export function AttendanceSheetModal({
               >
                 Chốt & Khóa điểm danh
               </Button>
-            )}
-          </div>
+            </div>
 
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={onClose}>
-              Đóng
-            </Button>
-            {!isLocked && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isSaving || isLocking}
+                onClick={onClose}
+              >
+                Đóng
+              </Button>
               <Button
                 variant="primary"
                 size="sm"
@@ -142,9 +161,9 @@ export function AttendanceSheetModal({
               >
                 Lưu điểm danh
               </Button>
-            )}
+            </div>
           </div>
-        </div>
+        ) : undefined
       }
     >
       <div className="py-2">
@@ -237,13 +256,14 @@ export function AttendanceSheetModal({
                     <td className="p-2.5">
                       <input
                         type="text"
+                        maxLength={255}
                         value={st.remarks || ''}
                         disabled={isLocked}
                         onChange={(e) =>
                           handleSetStudentRemarks(st.studentId, e.target.value)
                         }
                         placeholder="Ghi chú nhanh..."
-                        className="w-full rounded border border-slate-200 px-2 py-1 text-xs focus:border-indigo-600 focus:outline-none"
+                        className="w-full rounded border border-slate-200 px-2 py-1 text-xs focus:border-indigo-600 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400"
                       />
                     </td>
                   </tr>

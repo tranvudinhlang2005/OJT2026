@@ -35,6 +35,10 @@ export function TeacherGradeEntryModal({
 }: TeacherGradeEntryModalProps) {
   if (!activeClass) return null;
 
+  const gradingStatus = resultSheet?.gradingStatus ?? activeClass.gradingStatus;
+  const headerMidtermWeight = Number(resultSheet?.midtermWeight ?? activeClass.midtermWeight ?? 0.3);
+  const headerFinalWeight = Number(resultSheet?.finalWeight ?? activeClass.finalWeight ?? 0.7);
+
   return (
     <Modal
       isOpen
@@ -50,12 +54,12 @@ export function TeacherGradeEntryModal({
             Sổ điểm: {activeClass.course.name}
           </h3>
           <p className="text-xs text-slate-500">
-            {activeClass.semester} • Trọng số: Giữa kỳ ({Math.round(activeClass.midtermWeight * 100)}%) - Cuối kỳ ({Math.round(activeClass.finalWeight * 100)}%)
+            {activeClass.semester} • Trọng số: Giữa kỳ ({Math.round(headerMidtermWeight * 100)}%) - Cuối kỳ ({Math.round(headerFinalWeight * 100)}%)
           </p>
           <p className="text-xs text-slate-500 mt-0.5">
             Chuyên cần tối thiểu: {activeClass.minAttendancePct ?? DEFAULT_MIN_ATTENDANCE_PCT}% • Điểm đạt: {activeClass.passScore ?? DEFAULT_PASS_SCORE}
           </p>
-          {resultSheet?.returnReason && (
+          {gradingStatus === 'DRAFT' && resultSheet?.returnReason && (
             <div className="mt-2 flex items-start gap-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900 border border-amber-200">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
               <div className="space-y-0.5">
@@ -68,13 +72,13 @@ export function TeacherGradeEntryModal({
               </div>
             </div>
           )}
-          {activeClass.gradingStatus === 'SUBMITTED' && (
+          {gradingStatus === 'SUBMITTED' && (
             <div className="mt-2 flex items-center gap-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-700 border border-amber-200">
               <Clock className="h-4 w-4 shrink-0 text-amber-600" />
               <span>Bảng điểm đang chờ Ban Đào tạo xét duyệt (chế độ chỉ đọc).</span>
             </div>
           )}
-          {activeClass.gradingStatus === 'CONFIRMED' && (
+          {gradingStatus === 'CONFIRMED' && (
             <div className="mt-2 flex items-center gap-2 rounded-lg bg-emerald-50 p-2 text-xs text-emerald-700 border border-emerald-200">
               <CheckCircle className="h-4 w-4 shrink-0 text-emerald-600" />
               <span>Bảng điểm đã được phê duyệt chính thức (chế độ chỉ đọc).</span>
@@ -88,7 +92,7 @@ export function TeacherGradeEntryModal({
             Phiên bản sổ điểm: v{resultSheet?.version || 1}
           </span>
           <div className="flex items-center gap-2">
-            {activeClass.gradingStatus === 'DRAFT' && (
+            {gradingStatus === 'DRAFT' && (
               <>
                 <Button
                   type="button"
@@ -148,7 +152,7 @@ export function TeacherGradeEntryModal({
             </thead>
             <tbody className="divide-y divide-slate-100">
               {resultSheet.items.map((item: ClassResultEntryItem) => {
-                const isLocked = activeClass.gradingStatus !== 'DRAFT';
+                const isLocked = gradingStatus !== 'DRAFT';
                 const draft = scoresDraft[item.studentId] || {};
                 const midtermVal =
                   draft.midtermScore !== undefined ? draft.midtermScore : item.midtermScore;

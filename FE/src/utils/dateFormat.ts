@@ -66,11 +66,13 @@ export function getTodayVietnamIsoDate(now: Date = new Date()): string {
 }
 
 export function getDayOfWeekFromIsoDate(isoDate: string): number {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate.trim());
+  const trimmed = isoDate.trim();
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? trimmed : toVietnamIsoDate(trimmed);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normalized);
   if (match) {
     return new Date(
       Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
     ).getUTCDay();
   }
-  return new Date(isoDate).getDay();
+  return Number.NaN;
 }

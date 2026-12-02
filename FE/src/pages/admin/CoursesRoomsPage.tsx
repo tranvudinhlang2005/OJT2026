@@ -53,14 +53,33 @@ export default function CoursesRoomsPage() {
     canManage
   );
 
+  const { data: activeCoursesPaged } = useCoursesPagedQuery(
+    { keyword: '', isActive: true },
+    { page: 0, size: 1 }
+  );
+
+  const { data: activeRoomsPaged } = useRoomsPagedQuery(
+    { keyword: '', isActive: true },
+    { page: 0, size: 1 },
+    canManage
+  );
+
+  const { data: inactiveRoomsPaged } = useRoomsPagedQuery(
+    { keyword: '', isActive: false },
+    { page: 0, size: 1 },
+    canManage
+  );
+
   const courseMutations = useCourseMutations();
   const roomMutations = useRoomMutations();
 
   const courses = useMemo(() => coursesPaged?.items ?? [], [coursesPaged]);
   const rooms = useMemo(() => roomsPaged?.items ?? [], [roomsPaged]);
 
-  const activeCoursesCount = courses.filter((c) => c.isActive).length;
-  const activeRoomsCount = rooms.filter((r) => r.isActive).length;
+  const activeCoursesCount = activeCoursesPaged?.totalElements ?? courses.filter((c) => c.isActive).length;
+  const activeRoomsCount = activeRoomsPaged?.totalElements ?? rooms.filter((r) => r.isActive).length;
+  const inactiveRoomsCount =
+    inactiveRoomsPaged?.totalElements ?? rooms.filter((r) => !r.isActive).length;
   const totalCoursesCount = coursesPaged?.totalElements ?? courses.length;
   const totalRoomsCount = roomsPaged?.totalElements ?? rooms.length;
 
@@ -138,7 +157,7 @@ export default function CoursesRoomsPage() {
                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Phòng bảo trì</span>
                 <Building className="h-5 w-5 text-rose-500" />
               </div>
-              <p className="mt-2 text-2xl font-bold text-rose-600">{rooms.length - activeRoomsCount}</p>
+              <p className="mt-2 text-2xl font-bold text-rose-600">{inactiveRoomsCount}</p>
               <p className="text-xs text-slate-500 mt-1">Đang tạm khóa xếp lịch</p>
             </div>
           </>

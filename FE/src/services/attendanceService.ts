@@ -37,7 +37,7 @@ function mapBackendAttendanceSheet(data: BackendAttendanceSheetResponse): Attend
     lockedAt: data.lockedAt || undefined,
     version: data.version,
     unlockReason: data.unlockReason,
-    items: (data.items || []).map((it) => ({
+    items: (Array.isArray(data.items) ? data.items : []).map((it) => ({
       studentId: String(it.studentId),
       studentCode: it.studentCode,
       fullName: it.fullName,

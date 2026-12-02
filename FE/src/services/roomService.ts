@@ -1,5 +1,5 @@
 import { axiosClient } from './axiosClient';
-import { normalizePageRequest, toPageResult } from './apiUtils';
+import { extractItems, normalizePageRequest, toPageResult } from './apiUtils';
 import { LOOKUP_PAGE_SIZE, type PageRequest, type PageResult } from '../types/pagination';
 import type { RoomItem, CreateRoomPayload, UpdateRoomPayload, RoomFilter } from '../types/room';
 
@@ -51,7 +51,7 @@ export const roomService = {
   async getRooms(filter: RoomFilter = {}): Promise<RoomItem[]> {
     const params = buildRoomQueryParams(filter, { page: 0, size: LOOKUP_PAGE_SIZE });
     const res = await axiosClient.get<PageResponse<BackendRoomResponse>>('/rooms', { params });
-    const items = res.data?.items || [];
+    const items = extractItems<BackendRoomResponse>(res.data);
     return items.map(mapRoom);
   },
 

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { formatDate } from '../utils/dateFormat';
+import { formatDate, toVietnamIsoDate } from '../utils/dateFormat';
 
 export interface WeekRange {
   from: string;
@@ -13,27 +13,39 @@ export interface DateRange {
 }
 
 export function formatVietnamDate(d: Date): string {
-  const formatter = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-  return formatter.format(d);
+  return toVietnamIsoDate(d);
+}
+
+function parseIsoToUtcDate(isoDate: string): Date {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+function addUtcDays(date: Date, days: number): Date {
+  const next = new Date(date.getTime());
+  next.setUTCDate(next.getUTCDate() + days);
+  return next;
+}
+
+function toIsoDateUtc(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function getMondayUtc(isoDate: string): Date {
+  const date = parseIsoToUtcDate(isoDate);
+  const day = date.getUTCDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  return addUtcDays(date, diff);
 }
 
 export function calculateWeekRange(baseDate: Date, weekOffset: number): WeekRange {
-  const now = new Date(baseDate.getTime());
-  now.setDate(now.getDate() + weekOffset * 7);
-  const day = now.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  const mon = new Date(now);
-  mon.setDate(now.getDate() + diff);
-  const sun = new Date(mon);
-  sun.setDate(mon.getDate() + 6);
+  const baseIso = formatVietnamDate(baseDate);
+  const shifted = addUtcDays(parseIsoToUtcDate(baseIso), weekOffset * 7);
+  const mon = getMondayUtc(toIsoDateUtc(shifted));
+  const sun = addUtcDays(mon, 6);
 
-  const fromDateStr = formatVietnamDate(mon);
-  const toDateStr = formatVietnamDate(sun);
+  const fromDateStr = toIsoDateUtc(mon);
+  const toDateStr = toIsoDateUtc(sun);
 
   return {
     from: fromDateStr,
@@ -43,35 +55,22 @@ export function calculateWeekRange(baseDate: Date, weekOffset: number): WeekRang
 }
 
 export function calculateAllWeeksRange(baseDate: Date): DateRange {
-  const now = new Date(baseDate.getTime());
-  const day = now.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  const currentMon = new Date(now);
-  currentMon.setDate(now.getDate() + diff);
-
-  const startMon = new Date(currentMon);
-  startMon.setDate(currentMon.getDate() - 42);
-
-  const endSun = new Date(startMon);
-  endSun.setDate(startMon.getDate() + 90);
+  const currentMon = getMondayUtc(formatVietnamDate(baseDate));
+  const startMon = addUtcDays(currentMon, -42);
+  const endSun = addUtcDays(startMon, 90);
 
   return {
-    from: formatVietnamDate(startMon),
-    to: formatVietnamDate(endSun),
+    from: toIsoDateUtc(startMon),
+    to: toIsoDateUtc(endSun),
   };
 }
 
 export function getWeekGroupKey(dateStr: string): { weekKey: string; weekLabel: string } {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const date = new Date(y, m - 1, d, 12, 0, 0);
-  const day = date.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  const mon = new Date(date);
-  mon.setDate(date.getDate() + diff);
-  const sun = new Date(mon);
-  sun.setDate(mon.getDate() + 6);
-  const monStr = formatVietnamDate(mon);
-  const sunStr = formatVietnamDate(sun);
+  const normalized = toVietnamIsoDate(dateStr) || dateStr;
+  const mon = getMondayUtc(normalized);
+  const sun = addUtcDays(mon, 6);
+  const monStr = toIsoDateUtc(mon);
+  const sunStr = toIsoDateUtc(sun);
   return {
     weekKey: monStr,
     weekLabel: `${formatDate(monStr)} - ${formatDate(sunStr)}`,

@@ -71,10 +71,9 @@ export function StudentHeader() {
   };
 
   return (
-    <PortalHeader
+      <PortalHeader
       portalTitle="Student Portal"
       roleBadge="Sinh viên"
-      subtitle="Cổng thông tin & Dịch vụ đào tạo sinh viên"
       brandIcon={<GraduationCap className="h-5 w-5" />}
       accent="blue"
       navItems={navItems}
@@ -88,7 +87,6 @@ export function StudentHeader() {
             onClick={() => toast.info('Chưa có thông báo học vụ mới')}
           >
             <Bell className="h-5 w-5" />
-            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-white" />
           </button>
 
           <div className="relative" ref={dropdownRef}>

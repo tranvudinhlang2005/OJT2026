@@ -49,6 +49,24 @@ describe('validateClassDates', () => {
     });
     expect(error).toBe('Hạn chót hủy đăng ký phải trước hoặc cùng ngày bắt đầu khóa học.');
   });
+
+  it('evaluates UTC ISO cancelDeadline in GMT+7 across midnight boundary', () => {
+    expect(
+      validateClassDates({
+        startDate: '2026-06-01',
+        endDate: '2026-08-01',
+        cancelDeadline: '2026-05-31T17:00:00Z',
+      })
+    ).toBeNull();
+
+    expect(
+      validateClassDates({
+        startDate: '2026-06-01',
+        endDate: '2026-08-01',
+        cancelDeadline: '2026-06-01T17:00:00Z',
+      })
+    ).toBe('Hạn chót hủy đăng ký phải trước hoặc cùng ngày bắt đầu khóa học.');
+  });
 });
 
 describe('validateGradeWeights', () => {

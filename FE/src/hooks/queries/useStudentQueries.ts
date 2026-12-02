@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { studentService } from '@/services/studentService';
 import { scheduleService } from '@/services/scheduleService';
@@ -20,17 +21,18 @@ export function useStudentProfileQuery() {
 export function useStudentScheduleQuery(from?: string, to?: string) {
   const { toast } = useToast();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.student.schedule(from, to),
-    queryFn: async () => {
-      try {
-        return await scheduleService.getMySchedule(from, to);
-      } catch (err) {
-        toast.error('Không thể tải dữ liệu thời khóa biểu từ hệ thống.');
-        throw err;
-      }
-    },
+    queryFn: () => scheduleService.getMySchedule(from, to),
   });
+
+  useEffect(() => {
+    if (query.error) {
+      toast.error(getApiErrorMessage(query.error, 'Không thể tải dữ liệu thời khóa biểu từ hệ thống.'));
+    }
+  }, [query.error, toast]);
+
+  return query;
 }
 
 export function useStudentResultsPagedQuery(pageReq: PageRequest) {
@@ -38,6 +40,13 @@ export function useStudentResultsPagedQuery(pageReq: PageRequest) {
     queryKey: queryKeys.student.results(pageReq),
     queryFn: () => studentService.getMyResultsPaged(pageReq),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useStudentAllResultsQuery() {
+  return useQuery({
+    queryKey: queryKeys.student.allResults(),
+    queryFn: () => studentService.getMyResults(),
   });
 }
 
@@ -49,11 +58,28 @@ export function useStudentEnrollmentsPagedQuery(status: string, pageReq: PageReq
   });
 }
 
-export function useOpenClassesPagedQuery(pageReq: PageRequest) {
+export function useStudentAllEnrollmentsQuery() {
   return useQuery({
-    queryKey: queryKeys.student.openClasses(pageReq),
+    queryKey: queryKeys.student.enrolledLookup(),
+    queryFn: () => studentService.getMyEnrollments('ALL'),
+  });
+}
+
+export function useOpenClassesPagedQuery(
+  pageReq: PageRequest,
+  filter?: { keyword?: string; semester?: string }
+) {
+  return useQuery({
+    queryKey: queryKeys.student.openClasses(pageReq, filter),
     queryFn: async () => {
-      const paged = await classService.getClassesPaged({ status: 'OPEN' }, pageReq);
+      const paged = await classService.getClassesPaged(
+        {
+          status: 'OPEN',
+          keyword: filter?.keyword || undefined,
+          semester: filter?.semester && filter.semester !== 'ALL' ? filter.semester : undefined,
+        },
+        pageReq
+      );
       return toPageResult(
         {
           ...paged,
@@ -86,13 +112,16 @@ export function useStudentEnrollmentMutations() {
     onError: (err: unknown) => {
       const axiosErr = err as { response?: { data?: { message?: string; code?: string } } };
       const code = axiosErr.response?.data?.code;
-      if (code === 'CLASS_FULL') {
+      const serverMessage = axiosErr.response?.data?.message;
+      if (serverMessage) {
+        toast.error(serverMessage);
+      } else if (code === 'CLASS_FULL') {
         toast.error('Lớp học đã đủ sĩ số tối đa.');
       } else if (code === 'SCHEDULE_CONFLICT') {
         toast.error('Lịch học của lớp này bị trùng với lớp khác bạn đã đăng ký.');
-      } else if (code === 'ALREADY_ENROLLED') {
+      } else if (code === 'ENROLL_DUPLICATE' || code === 'ALREADY_ENROLLED') {
         toast.error('Bạn đã đăng ký lớp học này rồi.');
-      } else if (code === 'ACCOUNT_SUSPENDED') {
+      } else if (code === 'STUDENT_INACTIVE' || code === 'ACCOUNT_SUSPENDED') {
         toast.error('Tài khoản của bạn đang bị đình chỉ, không được phép đăng ký.');
       } else {
         toast.error(getApiErrorMessage(err, 'Đăng ký lớp học thất bại.'));

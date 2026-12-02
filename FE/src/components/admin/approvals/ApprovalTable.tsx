@@ -13,6 +13,7 @@ import { Pagination, type PaginationProps } from '../../ui/Pagination';
 interface ApprovalTableProps {
   items: ApprovalSummaryItem[];
   isLoading: boolean;
+  canManage?: boolean;
   pagination?: PaginationProps;
   onSelectReview: (classId: string) => void;
   onOpenCompleteModal: (item: ApprovalSummaryItem) => void;
@@ -21,6 +22,7 @@ interface ApprovalTableProps {
 export function ApprovalTable({
   items,
   isLoading,
+  canManage = true,
   pagination,
   onSelectReview,
   onOpenCompleteModal,
@@ -163,7 +165,7 @@ export function ApprovalTable({
                         )}
                       </button>
 
-                      {canComplete && (
+                      {canManage && canComplete && (
                         <button
                           type="button"
                           onClick={() => onOpenCompleteModal(item)}

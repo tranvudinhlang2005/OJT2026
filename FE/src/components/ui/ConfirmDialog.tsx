@@ -47,7 +47,7 @@ export function ConfirmDialog({
   const Icon = config.icon;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxWidth="md">
+    <Modal isOpen={isOpen} onClose={onClose} maxWidth="md" disableClose={isLoading}>
       <div className="flex items-start gap-4 py-2">
         <div className={`p-3 rounded-full shrink-0 ${config.iconBg}`}>
           <Icon className="w-6 h-6" />

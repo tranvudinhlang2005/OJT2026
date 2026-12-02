@@ -14,11 +14,9 @@ export function RouteErrorBoundary() {
     } else if (error.status === 401 || error.status === 403) {
       title = 'Không có quyền truy cập';
       message = 'Bạn không có quyền xem nội dung trang này.';
-    } else {
-      message = error.data?.message || error.statusText;
+    } else if (typeof error.data?.message === 'string' && error.data.message.trim()) {
+      message = error.data.message;
     }
-  } else if (error instanceof Error) {
-    message = error.message;
   }
 
   return (

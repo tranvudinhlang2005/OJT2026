@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router';
-import { Bell, BookOpen, CalendarDays, ClipboardCheck, GraduationCap, LogOut } from 'lucide-react';
+import { BookOpen, CalendarDays, ClipboardCheck, GraduationCap, LogOut } from 'lucide-react';
 import { ROUTES } from '../../routes/paths';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
@@ -10,19 +10,16 @@ const navItems: PortalNavItem[] = [
     label: 'Lịch giảng dạy',
     path: ROUTES.TEACHER.SCHEDULE,
     icon: CalendarDays,
-    description: 'Thời khóa biểu & Điểm danh ca học',
   },
   {
     label: 'Lớp học phụ trách',
     path: ROUTES.TEACHER.CLASSES,
     icon: GraduationCap,
-    description: 'Danh sách lớp & Học viên',
   },
   {
     label: 'Quản lý kết quả',
     path: ROUTES.TEACHER.GRADES,
     icon: ClipboardCheck,
-    description: 'Sổ điểm & Nộp duyệt',
   },
 ];
 
@@ -41,24 +38,11 @@ export function TeacherHeader() {
     <PortalHeader
       portalTitle="Teacher Portal"
       roleBadge="Giảng viên"
-      subtitle="Hệ thống quản lý giảng dạy & học vụ"
       brandIcon={<BookOpen className="h-5 w-5" />}
       accent="indigo"
       navItems={navItems}
       rightContent={
         <>
-          <button
-            type="button"
-            title="Thông báo"
-            className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition"
-          >
-            <Bell className="h-5 w-5" />
-            <span className="absolute right-1.5 top-1.5 flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-indigo-600" />
-            </span>
-          </button>
-
           <div className="hidden sm:flex items-center gap-3 pl-2 border-l border-slate-200">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white shadow-xs">
               GV

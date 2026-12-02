@@ -1,5 +1,5 @@
 import { axiosClient } from './axiosClient';
-import { normalizePageRequest, toPageResult } from './apiUtils';
+import { extractItems, normalizePageRequest, toPageResult } from './apiUtils';
 import { LOOKUP_PAGE_SIZE, type PageRequest, type PageResult } from '../types/pagination';
 import type {
   ManagedUser,
@@ -161,14 +161,14 @@ async function enrichUsersWithProfiles(
         id: String(std.id),
         studentCode: std.studentCode,
         dateOfBirth: std.dateOfBirth,
-        homeroomClass: std.homeroomClass || 'Chưa gán',
+        homeroomClass: std.homeroomClass || undefined,
         status: std.status,
       };
     } else if (u.role === 'INSTRUCTOR' && inst) {
       managed.instructorProfile = {
         id: String(inst.id),
         instructorCode: inst.instructorCode,
-        department: inst.department || 'Chưa cập nhật',
+        department: inst.department || '',
         phone: inst.phone || '',
         teachingActive: inst.isActive,
         teachableCourses: [],
@@ -197,9 +197,30 @@ async function enrichUsersWithProfiles(
 export const userService = {
   async getUsersPaged(filter: UserFilter = {}, pageReq?: PageRequest): Promise<PageResult<ManagedUser>> {
     const normalized = normalizePageRequest(pageReq);
+    if (filter.status === 'LOCKED' || filter.status === 'ACTIVE') {
+      const params = buildUserQueryParams(filter, { page: 0, size: LOOKUP_PAGE_SIZE });
+      const usersRes = await axiosClient.get<PageResponse<BackendUserResponse>>('/users', { params });
+      const rawUsers = extractItems<BackendUserResponse>(usersRes.data);
+      const enriched = await enrichUsersWithProfiles(rawUsers, filter);
+      const start = normalized.page * normalized.size;
+      const pageItems = enriched.slice(start, start + normalized.size);
+      return toPageResult(
+        {
+          items: pageItems,
+          page: normalized.page,
+          size: normalized.size,
+          totalElements: enriched.length,
+          totalPages: enriched.length > 0 ? Math.ceil(enriched.length / normalized.size) : 0,
+        },
+        (item) => item,
+        normalized.page,
+        normalized.size
+      );
+    }
+
     const params = buildUserQueryParams(filter, normalized);
     const usersRes = await axiosClient.get<PageResponse<BackendUserResponse>>('/users', { params });
-    const rawUsers = usersRes.data?.items || [];
+    const rawUsers = extractItems<BackendUserResponse>(usersRes.data);
     const enriched = await enrichUsersWithProfiles(rawUsers, filter);
     return toPageResult(
       {
@@ -215,7 +236,7 @@ export const userService = {
   async getUsers(filter: UserFilter = {}): Promise<ManagedUser[]> {
     const params = buildUserQueryParams(filter, { page: 0, size: LOOKUP_PAGE_SIZE });
     const usersRes = await axiosClient.get<PageResponse<BackendUserResponse>>('/users', { params });
-    const rawUsers = usersRes.data?.items || [];
+    const rawUsers = extractItems<BackendUserResponse>(usersRes.data);
     return enrichUsersWithProfiles(rawUsers, filter);
   },
 

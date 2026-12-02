@@ -40,6 +40,10 @@ describe('getDayOfWeekFromIsoDate', () => {
     expect(getDayOfWeekFromIsoDate('2026-11-25')).toBe(3);
     expect(getDayOfWeekFromIsoDate('2026-11-29')).toBe(0);
   });
+
+  it('converts full UTC ISO timestamps to GMT+7 before computing weekday', () => {
+    expect(getDayOfWeekFromIsoDate('2026-05-31T20:00:00Z')).toBe(1);
+  });
 });
 
 describe('formatDateTime', () => {

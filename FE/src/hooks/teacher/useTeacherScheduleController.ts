@@ -7,6 +7,7 @@ import {
   saveAndLockSessionAttendance,
 } from '@/services/attendanceService';
 import { classService } from '@/services/classService';
+import { getApiErrorMessage } from '@/services/axiosClient';
 import { useWeekNavigation, getWeekGroupKey, type WeekRange } from '@/hooks/useWeekNavigation';
 import {
   useTeacherScheduleQuery,
@@ -124,48 +125,26 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
       let activeSessionId =
         session.id.startsWith('sched-') || session.id.startsWith('s-') ? '' : session.id;
 
-      try {
-        const cleanClassCode = session.classCode.trim();
-        const classes = await classService.getClasses({ keyword: cleanClassCode });
-        const matchedClass = classes.find(
-          (c) => c.classCode.toLowerCase() === cleanClassCode.toLowerCase()
-        );
-        if (matchedClass) {
-          const classSessions = await classService.getSessions(matchedClass.id);
-          const matchedSession = classSessions.find(
-            (s) =>
-              s.sessionDate === session.date &&
-              s.startTime.slice(0, 5) === session.startTime.slice(0, 5)
+      if (!activeSessionId) {
+        try {
+          const cleanClassCode = session.classCode.trim();
+          const classes = await classService.getClasses({ keyword: cleanClassCode });
+          const matchedClass = classes.find(
+            (c) => c.classCode.toLowerCase() === cleanClassCode.toLowerCase()
           );
-          if (matchedSession) {
-            activeSessionId = matchedSession.id;
-            const isLocked = Boolean(matchedSession.attendanceLocked);
-            dispatch({
-              type: 'OPEN_ATTENDANCE_MODAL',
-              payload: {
-                ...session,
-                id: activeSessionId,
-                attendanceLocked: isLocked,
-                attendanceStatus: isLocked ? 'completed' : session.attendanceStatus,
-              },
-            });
-            if (isLocked) {
-              dispatch({
-                type: 'UPDATE_SESSION',
-                payload: {
-                  targetId: session.id,
-                  updatedSession: {
-                    ...session,
-                    id: activeSessionId,
-                    attendanceLocked: true,
-                    attendanceStatus: 'completed',
-                  },
-                },
-              });
+          if (matchedClass) {
+            const classSessions = await classService.getSessions(matchedClass.id);
+            const matchedSession = classSessions.find(
+              (s) =>
+                s.sessionDate === session.date &&
+                s.startTime.slice(0, 5) === session.startTime.slice(0, 5)
+            );
+            if (matchedSession) {
+              activeSessionId = matchedSession.id;
             }
           }
+        } catch {
         }
-      } catch {
       }
 
       if (!activeSessionId) {
@@ -200,8 +179,16 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
                 },
               },
             });
+          } else if (activeSessionId !== session.id) {
+            dispatch({
+              type: 'OPEN_ATTENDANCE_MODAL',
+              payload: {
+                ...session,
+                id: activeSessionId,
+              },
+            });
           }
-          if (sheet.items && sheet.items.length > 0) {
+          if (Array.isArray(sheet.items) && sheet.items.length > 0) {
             dispatch({
               type: 'SET_STUDENTS',
               payload: sheet.items.map((it) => ({
@@ -214,8 +201,8 @@ export function useTeacherScheduleController(): UseTeacherScheduleControllerResu
             });
           }
         }
-      } catch {
-        toast.error('Không thể tải danh sách điểm danh của buổi học.');
+      } catch (err: unknown) {
+        toast.error(getApiErrorMessage(err, 'Không thể tải danh sách điểm danh của buổi học.'));
       }
     },
     [toast]

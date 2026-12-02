@@ -1,7 +1,6 @@
 import { axiosClient } from './axiosClient';
-import { normalizePageRequest, toPageResult } from './apiUtils';
+import { extractItems, normalizePageRequest, toPageResult } from './apiUtils';
 import { LOOKUP_PAGE_SIZE, type PageRequest, type PageResult } from '../types/pagination';
-import { getTodayVietnamIsoDate } from '../utils/dateFormat';
 import type {
   ClassOffering,
   ClassSession,
@@ -97,7 +96,7 @@ function mapToClassOffering(item: BackendClassResponse): ClassOffering {
       id: courseIdStr,
       code: item.courseCode,
       name: item.courseName,
-      credits: 3,
+      credits: 0,
       department: '',
     },
     semester: item.semester,
@@ -126,8 +125,8 @@ function mapToClassOffering(item: BackendClassResponse): ClassOffering {
     gradingStatus: item.gradingStatus,
     submittedAt: item.submittedAt || null,
     returnReason: item.returnReason || null,
-    createdAt: item.startDate || new Date().toISOString(),
-    updatedAt: item.startDate || new Date().toISOString(),
+    createdAt: '',
+    updatedAt: '',
   };
 }
 
@@ -179,7 +178,7 @@ export const classService = {
   async getClasses(filter: ClassFilter = {}): Promise<ClassOffering[]> {
     const params = buildClassQueryParams(filter, { page: 0, size: LOOKUP_PAGE_SIZE });
     const res = await axiosClient.get<PageResponse<BackendClassResponse>>('/classes', { params });
-    const items = res.data?.items || [];
+    const items = extractItems<BackendClassResponse>(res.data);
     return items.map(mapToClassOffering);
   },
 
@@ -307,14 +306,15 @@ export const classService = {
   },
 
   async updateSession(sessionId: string, payload: UpdateSessionPayload): Promise<ClassSession> {
-    const start = payload.startTime || '08:00';
-    const end = payload.endTime || '11:30';
+    if (!payload.sessionDate || !payload.startTime || !payload.endTime || !payload.roomId) {
+      throw new Error('Thiếu thông tin bắt buộc để cập nhật buổi học.');
+    }
 
     const body = {
-      sessionDate: payload.sessionDate || getTodayVietnamIsoDate(),
-      startTime: start.length === 5 ? `${start}:00` : start,
-      endTime: end.length === 5 ? `${end}:00` : end,
-      roomId: Number(payload.roomId || 1),
+      sessionDate: payload.sessionDate,
+      startTime: payload.startTime.length === 5 ? `${payload.startTime}:00` : payload.startTime,
+      endTime: payload.endTime.length === 5 ? `${payload.endTime}:00` : payload.endTime,
+      roomId: Number(payload.roomId),
       topic: payload.topic?.trim() || undefined,
     };
 
@@ -334,12 +334,12 @@ export const classService = {
     const res = await axiosClient.get<PageResponse<BackendStudentRosterResponse>>(`/classes/${classId}/students`, {
       params: { size: 100 },
     });
-    const items = res.data?.items || [];
+    const items = extractItems<BackendStudentRosterResponse>(res.data);
     return items.map((s) => ({
       id: String(s.studentId),
       studentCode: s.studentCode,
       fullName: s.fullName,
-      email: `${s.studentCode.toLowerCase()}@edu.vn`,
+      email: '',
       enrollmentStatus: s.enrollmentStatus,
       enrolledAt: s.enrolledAt,
     }));
@@ -358,7 +358,16 @@ export const classService = {
         finalWeight?: number;
       }>
     >('/courses', { params: { size: 100, isActive: true } });
-    const items = res.data?.items || [];
+    const items = extractItems<{
+      id: number;
+      code: string;
+      name: string;
+      credits: number;
+      minAttendancePct?: number;
+      passScore?: number;
+      midtermWeight?: number;
+      finalWeight?: number;
+    }>(res.data);
     return items.map((c) => ({
       id: String(c.id),
       code: c.code,
@@ -383,16 +392,20 @@ export const classService = {
     const res = await axiosClient.get<PageResponse<BackendInstructorResponse>>('/instructors', {
       params,
     });
-    const items = res.data?.items || [];
+    const items = extractItems<BackendInstructorResponse>(res.data);
     return items.map((i) => {
-      const courseList = i.courses || i.teachableCourses || [];
+      const courseList = Array.isArray(i.courses)
+        ? i.courses
+        : Array.isArray(i.teachableCourses)
+        ? i.teachableCourses
+        : [];
       return {
         id: String(i.id),
         instructorCode: i.instructorCode,
         fullName: i.fullName,
         email: i.email,
         phone: i.phone,
-        department: i.department || 'Khoa CNTT',
+        department: i.department || '',
         teachingActive: i.isActive,
         teachableCourses: courseList.map((c) => c.code),
       };
@@ -404,7 +417,7 @@ export const classService = {
       '/rooms',
       { params: { size: 100, isActive: true } }
     );
-    const items = res.data?.items || [];
+    const items = extractItems<{ id: number; code: string; capacity: number; isActive: boolean }>(res.data);
     return items.map((r) => ({
       id: String(r.id),
       code: r.code,

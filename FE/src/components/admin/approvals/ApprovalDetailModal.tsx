@@ -19,6 +19,7 @@ import { useFormSubmit } from '../../../hooks/useFormSubmit';
 interface ApprovalDetailModalProps {
   isOpen: boolean;
   resultDetail: ClassResultDetail | null;
+  canManage?: boolean;
   onClose: () => void;
   onConfirm: () => Promise<void>;
   onOpenReturnModal: () => void;
@@ -28,6 +29,7 @@ interface ApprovalDetailModalProps {
 export function ApprovalDetailModal({
   isOpen,
   resultDetail,
+  canManage = true,
   onClose,
   onConfirm,
   onOpenReturnModal,
@@ -56,8 +58,9 @@ export function ApprovalDetailModal({
     !hasIncompleteGrades;
 
   const hasActions =
-    resultDetail.gradingStatus === 'SUBMITTED' ||
-    (resultDetail.gradingStatus === 'CONFIRMED' && resultDetail.classStatus === 'IN_PROGRESS');
+    canManage &&
+    (resultDetail.gradingStatus === 'SUBMITTED' ||
+      (resultDetail.gradingStatus === 'CONFIRMED' && resultDetail.classStatus === 'IN_PROGRESS'));
 
   const handleConfirm = async () => {
     await submit(onConfirm, 'Có lỗi xảy ra khi phê duyệt');
@@ -151,7 +154,7 @@ export function ApprovalDetailModal({
               </Button>
             )}
 
-            {resultDetail.gradingStatus === 'SUBMITTED' && (
+            {canManage && resultDetail.gradingStatus === 'SUBMITTED' && (
               <Button
                 type="button"
                 variant="outline"
@@ -165,7 +168,7 @@ export function ApprovalDetailModal({
               </Button>
             )}
 
-            {resultDetail.gradingStatus === 'SUBMITTED' && (
+            {canManage && resultDetail.gradingStatus === 'SUBMITTED' && (
               <Button
                 type="button"
                 size="sm"
@@ -182,7 +185,8 @@ export function ApprovalDetailModal({
               </Button>
             )}
 
-            {resultDetail.gradingStatus === 'CONFIRMED' &&
+            {canManage &&
+              resultDetail.gradingStatus === 'CONFIRMED' &&
               resultDetail.classStatus === 'IN_PROGRESS' && (
                 <Button
                   type="button"

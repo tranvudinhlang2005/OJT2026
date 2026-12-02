@@ -1,11 +1,11 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { usePagination, type UsePaginationResult } from '@/hooks/usePagination';
 import {
   useOpenClassesPagedQuery,
   useStudentEnrollmentsPagedQuery,
+  useStudentAllEnrollmentsQuery,
   useStudentEnrollmentMutations,
 } from '@/hooks/queries/useStudentQueries';
-import { DEFAULT_COURSE_CREDITS } from '@/constants/academic';
 import type { OpenClass, StudentEnrollment } from '@/types/student';
 
 export type EnrollmentStatusFilter = 'ALL' | 'ENROLLED' | 'CANCELLED' | 'COMPLETED';
@@ -26,7 +26,6 @@ export interface UseStudentRegistrationControllerResult {
   registeredEnrollments: StudentEnrollment[];
   filteredEnrollments: StudentEnrollment[];
   registeredClassIds: string[];
-  totalCredits: number;
   openPagination: ReturnType<UsePaginationResult['toPaginationProps']>;
   enrollmentsPagination: ReturnType<UsePaginationResult['toPaginationProps']>;
   registeringClass: OpenClass | null;
@@ -45,27 +44,49 @@ export function useStudentRegistrationController(): UseStudentRegistrationContro
   const [enrollmentStatusFilter, setEnrollmentStatusFilter] =
     useState<EnrollmentStatusFilter>('ALL');
   const [registeringClass, setRegisteringClass] = useState<OpenClass | null>(null);
-  const [currentTimestamp] = useState(() => Date.now());
+  const [currentTimestamp, setCurrentTimestamp] = useState(() => Date.now());
+
+  useEffect(() => {
+    const updateNow = () => setCurrentTimestamp(Date.now());
+    const timer = window.setInterval(updateNow, 30000);
+    window.addEventListener('focus', updateNow);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', updateNow);
+    };
+  }, []);
 
   const openPagination = usePagination();
   const enrollmentsPagination = usePagination();
 
-  const { data: openPaged, isLoading: isOpenLoading } = useOpenClassesPagedQuery({
-    page: openPagination.page,
-    size: openPagination.size,
-  });
+  const { data: openPaged, isLoading: isOpenLoading } = useOpenClassesPagedQuery(
+    {
+      page: openPagination.page,
+      size: openPagination.size,
+    },
+    {
+      keyword: searchTerm.trim(),
+      semester: selectedSemester,
+    }
+  );
 
   const { data: enrollmentsPaged, isLoading: isEnrollmentsLoading } =
-    useStudentEnrollmentsPagedQuery('ALL', {
+    useStudentEnrollmentsPagedQuery(enrollmentStatusFilter, {
       page: enrollmentsPagination.page,
       size: enrollmentsPagination.size,
     });
+
+  const { data: allEnrollmentsData } = useStudentAllEnrollmentsQuery();
 
   const { enrollClass, isEnrolling, cancelEnrollment: cancelMutation } =
     useStudentEnrollmentMutations();
 
   const classesList = useMemo(() => openPaged?.items ?? [], [openPaged]);
-  const enrollments = useMemo(() => enrollmentsPaged?.items ?? [], [enrollmentsPaged]);
+  const pagedEnrollments = useMemo(() => enrollmentsPaged?.items ?? [], [enrollmentsPaged]);
+  const enrollments = useMemo(
+    () => (Array.isArray(allEnrollmentsData) ? allEnrollmentsData : pagedEnrollments),
+    [allEnrollmentsData, pagedEnrollments]
+  );
 
   const registeredEnrollments = useMemo(
     () => enrollments.filter((e) => e.status === 'ENROLLED'),
@@ -77,23 +98,17 @@ export function useStudentRegistrationController(): UseStudentRegistrationContro
     [registeredEnrollments]
   );
 
-  const totalCredits = useMemo(
-    () =>
-      registeredEnrollments.reduce((sum, enr) => {
-        const cls = classesList.find((c) => c.id === enr.classId);
-        return sum + (cls?.credits || DEFAULT_COURSE_CREDITS);
-      }, 0),
-    [registeredEnrollments, classesList]
-  );
-
   const filteredOpenClasses = useMemo(
     () =>
       classesList.filter((c) => {
+        const kw = searchTerm.trim().toLowerCase();
         const matchSearch =
-          c.courseName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          c.courseCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          c.teacherName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          c.id.toLowerCase().includes(searchTerm.toLowerCase());
+          !kw ||
+          c.courseName.toLowerCase().includes(kw) ||
+          c.courseCode.toLowerCase().includes(kw) ||
+          (c.classCode || '').toLowerCase().includes(kw) ||
+          c.teacherName.toLowerCase().includes(kw) ||
+          c.id.toLowerCase().includes(kw);
         const matchSemester = selectedSemester === 'ALL' || c.semester === selectedSemester;
         return matchSearch && matchSemester;
       }),
@@ -102,10 +117,10 @@ export function useStudentRegistrationController(): UseStudentRegistrationContro
 
   const filteredEnrollments = useMemo(
     () =>
-      enrollments.filter(
+      pagedEnrollments.filter(
         (e) => enrollmentStatusFilter === 'ALL' || e.status === enrollmentStatusFilter
       ),
-    [enrollments, enrollmentStatusFilter]
+    [pagedEnrollments, enrollmentStatusFilter]
   );
 
   const semesters = useMemo(() => {
@@ -180,7 +195,6 @@ export function useStudentRegistrationController(): UseStudentRegistrationContro
     registeredEnrollments,
     filteredEnrollments,
     registeredClassIds,
-    totalCredits,
     openPagination: openPagination.toPaginationProps(openPaged),
     enrollmentsPagination: enrollmentsPagination.toPaginationProps(enrollmentsPaged),
     registeringClass,

@@ -23,10 +23,12 @@ export function ClassOverviewTab({ classOffering }: ClassOverviewTabProps) {
               <dt className="text-slate-500">Học phần:</dt>
               <dd className="font-semibold text-slate-900">{classOffering.course.name}</dd>
             </div>
-            <div className="flex justify-between py-1 border-b border-slate-100">
-              <dt className="text-slate-500">Số tín chỉ:</dt>
-              <dd className="font-medium text-slate-800">{classOffering.course.credits} tín chỉ</dd>
-            </div>
+            {classOffering.course.credits > 0 && (
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <dt className="text-slate-500">Số tín chỉ:</dt>
+                <dd className="font-medium text-slate-800">{classOffering.course.credits} tín chỉ</dd>
+              </div>
+            )}
             <div className="flex justify-between py-1 border-b border-slate-100">
               <dt className="text-slate-500">Học kỳ:</dt>
               <dd className="font-medium text-slate-800">{classOffering.semester}</dd>

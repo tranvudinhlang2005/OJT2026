@@ -1,5 +1,23 @@
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, type PageRequest, type PageResult } from '../types/pagination';
 
+export function extractItems<T>(payload: { items?: unknown } | T[] | undefined | null): T[] {
+  if (!payload) {
+    return [];
+  }
+  if (Array.isArray(payload)) {
+    return payload;
+  }
+  return Array.isArray(payload.items) ? (payload.items as T[]) : [];
+}
+
+export function toNullableNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 export function toNonNegativeInt(value: unknown, fallback: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     return fallback;

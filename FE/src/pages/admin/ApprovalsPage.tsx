@@ -202,6 +202,7 @@ export default function ApprovalsPage() {
       <ApprovalTable
         items={items}
         isLoading={isLoading}
+        canManage={canManage}
         pagination={pagination.toPaginationProps(pagedData)}
         onSelectReview={handleOpenReview}
         onOpenCompleteModal={handleOpenCompleteFromTable}
@@ -210,6 +211,7 @@ export default function ApprovalsPage() {
       <ApprovalDetailModal
         isOpen={isDetailOpen}
         resultDetail={selectedDetail}
+        canManage={canManage}
         onClose={() => setIsDetailOpen(false)}
         onConfirm={handleConfirmResult}
         onOpenReturnModal={handleOpenReturnModal}

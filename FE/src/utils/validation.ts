@@ -1,4 +1,4 @@
-import { getTodayVietnamIsoDate } from './dateFormat';
+import { getTodayVietnamIsoDate, toVietnamIsoDate } from './dateFormat';
 
 export interface ClassDateRange {
   startDate: string;
@@ -11,15 +11,15 @@ export function validateClassDates({
   endDate,
   cancelDeadline,
 }: ClassDateRange): string | null {
-  const startDay = startDate.slice(0, 10);
-  const endDay = endDate.slice(0, 10);
+  const startDay = toVietnamIsoDate(startDate) || startDate.slice(0, 10);
+  const endDay = toVietnamIsoDate(endDate) || endDate.slice(0, 10);
 
   if (endDay <= startDay) {
     return 'Ngày kết thúc phải sau ngày bắt đầu.';
   }
 
   if (cancelDeadline) {
-    const cancelDay = cancelDeadline.slice(0, 10);
+    const cancelDay = toVietnamIsoDate(cancelDeadline) || cancelDeadline.slice(0, 10);
     if (cancelDay > startDay) {
       return 'Hạn chót hủy đăng ký phải trước hoặc cùng ngày bắt đầu khóa học.';
     }

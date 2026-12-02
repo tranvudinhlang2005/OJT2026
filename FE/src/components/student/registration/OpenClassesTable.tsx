@@ -2,7 +2,6 @@ import {
   Search,
   CheckCircle2,
   Clock,
-  MapPin,
   User,
   BookOpen,
   Calendar,
@@ -22,11 +21,6 @@ interface OpenClassesTableProps {
   onSearchChange: (val: string) => void;
   onSemesterChange: (val: string) => void;
   onRegister: (cls: OpenClass) => void;
-}
-
-function getDayName(day: number) {
-  if (day === 8) return 'Chủ Nhật';
-  return `Thứ ${day}`;
 }
 
 export function OpenClassesTable({
@@ -77,9 +71,8 @@ export function OpenClassesTable({
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
               <tr>
                 <th className="px-4 py-3.5">Học phần / Lớp</th>
-                <th className="px-3 py-3.5 text-center">Tín chỉ</th>
-                <th className="px-4 py-3.5">Lịch học</th>
-                <th className="px-4 py-3.5">Phòng & Giảng viên</th>
+                <th className="px-4 py-3.5">Học kỳ & Thời gian</th>
+                <th className="px-4 py-3.5">Giảng viên</th>
                 <th className="px-3 py-3.5 text-center">Sĩ số</th>
                 <th className="px-4 py-3.5 text-center">Thao tác</th>
               </tr>
@@ -87,14 +80,18 @@ export function OpenClassesTable({
             <tbody className="divide-y divide-slate-100">
               {classes.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                  <td colSpan={5} className="py-8 text-center text-slate-400">
                     Không tìm thấy lớp học phần phù hợp với bộ lọc.
                   </td>
                 </tr>
               ) : (
                 classes.map((cls) => {
                   const isEnrolled = registeredClassIds.includes(cls.id);
-                  const isFull = cls.enrolledSeats >= cls.maxSeats;
+                  const isFull = Boolean(
+                    cls.isFull ||
+                      (cls.availableSeats !== undefined && cls.availableSeats <= 0) ||
+                      cls.enrolledSeats >= cls.maxSeats
+                  );
 
                   return (
                     <tr key={cls.id} className="hover:bg-slate-50/70 transition">
@@ -122,17 +119,11 @@ export function OpenClassesTable({
                         </div>
                       </td>
 
-                      <td className="px-3 py-4 text-center">
-                        <span className="inline-flex items-center justify-center rounded-md bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700">
-                          {cls.credits} TC
-                        </span>
-                      </td>
-
                       <td className="px-4 py-4">
                         <div className="space-y-1">
-                          <div className="flex items-center gap-1.5 text-slate-900 font-medium">
+                          <div className="flex items-center gap-1.5 text-slate-900 font-medium text-xs">
                             <Calendar className="h-3.5 w-3.5 text-blue-600" />
-                            <span>{getDayName(cls.dayOfWeek)}</span>
+                            <span>Học kỳ {cls.semester}</span>
                           </div>
                           <div className="flex items-center gap-1.5 text-xs text-slate-500">
                             <Clock className="h-3.5 w-3.5 text-slate-400" />
@@ -142,15 +133,9 @@ export function OpenClassesTable({
                       </td>
 
                       <td className="px-4 py-4">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5 text-xs text-slate-700">
-                            <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                            <span className="font-semibold">{cls.room}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 text-xs text-slate-600">
-                            <User className="h-3.5 w-3.5 text-slate-400" />
-                            <span>{cls.teacherName}</span>
-                          </div>
+                        <div className="flex items-center gap-1.5 text-xs text-slate-700">
+                          <User className="h-3.5 w-3.5 text-slate-400" />
+                          <span>{cls.teacherName}</span>
                         </div>
                       </td>
 

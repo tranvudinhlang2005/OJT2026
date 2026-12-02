@@ -1,4 +1,5 @@
 import { axiosClient } from './axiosClient';
+import { toNullableNumber } from './apiUtils';
 import type { ClassOffering } from '../types/classOffering';
 import { classService } from './classService';
 
@@ -57,7 +58,7 @@ export const instructorService = {
       department: d.department,
       phone: d.phone,
       isActive: d.isActive,
-      courses: (d.courses || []).map((c) => ({
+      courses: (Array.isArray(d.courses) ? d.courses : []).map((c) => ({
         id: String(c.id),
         code: c.code,
         name: c.name,
@@ -101,14 +102,14 @@ export const instructorService = {
       midtermWeight: Number(d.midtermWeight),
       finalWeight: Number(d.finalWeight),
       returnReason: d.returnReason,
-      items: (d.items || []).map((it) => ({
+      items: (Array.isArray(d.items) ? d.items : []).map((it) => ({
         studentId: String(it.studentId),
         studentCode: it.studentCode,
         fullName: it.fullName,
-        midtermScore: it.midtermScore !== null ? Number(it.midtermScore) : null,
-        finalScore: it.finalScore !== null ? Number(it.finalScore) : null,
-        totalScore: it.totalScore !== null ? Number(it.totalScore) : null,
-        attendanceRate: it.attendanceRate !== null ? Number(it.attendanceRate) : null,
+        midtermScore: toNullableNumber(it.midtermScore),
+        finalScore: toNullableNumber(it.finalScore),
+        totalScore: toNullableNumber(it.totalScore),
+        attendanceRate: toNullableNumber(it.attendanceRate),
         finalStatus: it.finalStatus,
       })),
     };

@@ -6,13 +6,13 @@ export interface PortalNavItem {
   label: string;
   path: string;
   icon: LucideIcon;
-  description: string;
+  description?: string;
 }
 
 interface PortalHeaderProps {
   portalTitle: string;
   roleBadge: string;
-  subtitle: string;
+  subtitle?: string;
   brandIcon: ReactNode;
   accent: 'indigo' | 'blue';
   navItems: PortalNavItem[];
@@ -68,7 +68,9 @@ export function PortalHeader({
                 {roleBadge}
               </span>
             </div>
-            <span className="hidden text-xs text-slate-500 sm:block">{subtitle}</span>
+            {subtitle && (
+              <span className="hidden text-xs text-slate-500 sm:block">{subtitle}</span>
+            )}
           </div>
         </div>
 
@@ -138,7 +140,9 @@ export function PortalHeader({
                   <Icon className="h-5 w-5 shrink-0 text-slate-400" />
                   <div>
                     <div>{item.label}</div>
-                    <div className="text-[11px] text-slate-400 font-normal">{item.description}</div>
+                    {item.description && (
+                      <div className="text-[11px] text-slate-400 font-normal">{item.description}</div>
+                    )}
                   </div>
                 </NavLink>
               );

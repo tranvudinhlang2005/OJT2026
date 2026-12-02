@@ -50,11 +50,14 @@ export function RegisterConfirmModal({
             <span className="font-medium text-slate-700">Mã lớp:</span> {registeringClass.classCode}
           </div>
           <div>
-            <span className="font-medium text-slate-700">Lịch học:</span> {registeringClass.timeSlot}
+            <span className="font-medium text-slate-700">Học kỳ:</span> {registeringClass.semester}
           </div>
           <div>
-            <span className="font-medium text-slate-700">Phòng/Giảng viên:</span>{' '}
-            {registeringClass.room} - {registeringClass.teacherName}
+            <span className="font-medium text-slate-700">Thời gian:</span> {registeringClass.timeSlot}
+          </div>
+          <div>
+            <span className="font-medium text-slate-700">Giảng viên:</span>{' '}
+            {registeringClass.teacherName}
           </div>
         </div>
         <p className="text-slate-500">

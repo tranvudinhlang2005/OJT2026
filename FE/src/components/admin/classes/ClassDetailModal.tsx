@@ -150,11 +150,13 @@ export function ClassDetailModal({
         }
         description={`${classOffering.course.name} (${classOffering.course.code}) • ${classOffering.semester}`}
         footer={
-          <div className="w-full text-left">
-            <span className="text-xs text-slate-400">
-              Cập nhật lần cuối: {formatDateTime(classOffering.updatedAt)}
-            </span>
-          </div>
+          classOffering.updatedAt ? (
+            <div className="w-full text-left">
+              <span className="text-xs text-slate-400">
+                Cập nhật lần cuối: {formatDateTime(classOffering.updatedAt)}
+              </span>
+            </div>
+          ) : undefined
         }
       >
         <div className="flex items-center gap-6 border-b border-slate-200 px-6 bg-white text-sm">

@@ -171,7 +171,9 @@ export function GradeAuditTable({ logs, isLoading, pagination }: GradeAuditTable
       )}
 
       <div className="border-t border-slate-200 px-6 py-3 text-xs text-slate-500 flex items-center justify-between">
-        <span>Tổng cộng {filtered.length} lượt điều chỉnh điểm đã được ghi nhận</span>
+        <span>
+          Tổng cộng {pagination?.totalElements ?? filtered.length} lượt điều chỉnh điểm đã được ghi nhận
+        </span>
         <span className="flex items-center gap-1 text-slate-400">
           <FileSpreadsheet className="h-3.5 w-3.5" />
           Dữ liệu lưu trữ bất biến (Immutable Audit Log)

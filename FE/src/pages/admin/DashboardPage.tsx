@@ -187,7 +187,11 @@ export default function DashboardPage() {
               </div>
 
               <div className="lg:col-span-5">
-                <SecurityAlertsCard alerts={securityAlerts} isLoading={isAlertsLoading} />
+                <SecurityAlertsCard
+                  alerts={securityAlerts}
+                  isLoading={isAlertsLoading}
+                  showRecentEvents={user?.role === 'TRAINING_ADMIN'}
+                />
               </div>
             </div>
           ) : (

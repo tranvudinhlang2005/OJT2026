@@ -1,4 +1,3 @@
-import { CalendarDays } from 'lucide-react';
 import { WeekNavigator } from '@/components/common/WeekNavigator';
 import { ScheduleAttendanceModal } from '@/components/teacher/schedule/ScheduleAttendanceModal';
 import { ScheduleSessionStats } from '@/components/teacher/schedule/ScheduleSessionStats';
@@ -36,12 +35,6 @@ export default function TeacherSchedulePage() {
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Lịch giảng dạy & Điểm danh
           </h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs">
-            <CalendarDays className="h-4 w-4 text-indigo-600" />
-            Học kỳ II (2026 - 2027)
-          </span>
         </div>
       </div>
 

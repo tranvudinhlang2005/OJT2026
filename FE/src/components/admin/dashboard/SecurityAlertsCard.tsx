@@ -5,16 +5,29 @@ import { formatDateTime } from '../../../utils/dateFormat';
 interface SecurityAlertsCardProps {
   alerts: SecurityAlerts | null;
   isLoading: boolean;
+  showRecentEvents?: boolean;
 }
 
-export function SecurityAlertsCard({ alerts, isLoading }: SecurityAlertsCardProps) {
-  if (isLoading || !alerts) {
+export function SecurityAlertsCard({
+  alerts,
+  isLoading,
+  showRecentEvents = true,
+}: SecurityAlertsCardProps) {
+  if (isLoading) {
     return (
       <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-slate-200 bg-white p-6">
         <div className="flex items-center gap-2 text-xs text-slate-500">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent"></div>
           Đang tải thông tin an ninh hệ thống...
         </div>
+      </div>
+    );
+  }
+
+  if (!alerts) {
+    return (
+      <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-slate-200 bg-white p-6 text-xs text-slate-500">
+        Không thể tải dữ liệu cảnh báo an ninh.
       </div>
     );
   }
@@ -92,54 +105,52 @@ export function SecurityAlertsCard({ alerts, isLoading }: SecurityAlertsCardProp
         </div>
       </div>
 
-      <div className="mt-5">
-        <div className="mb-2">
-          <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-            20 sự kiện an ninh mới nhất (Nhật ký thời gian thực)
-          </span>
-        </div>
+      {showRecentEvents && (
+        <div className="mt-5">
+          <div className="mb-2">
+            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              20 sự kiện an ninh mới nhất (Nhật ký thời gian thực)
+            </span>
+          </div>
 
-        <div className="max-h-64 overflow-y-auto overflow-x-auto rounded-xl border border-slate-200">
-          <table className="w-full min-w-[550px] text-left text-xs">
-            <thead className="sticky top-0 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
-              <tr>
-                <th className="px-4 py-2.5">Thời gian</th>
-                <th className="px-4 py-2.5">Hành vi</th>
-                <th className="px-4 py-2.5">Tài khoản</th>
-                <th className="px-4 py-2.5">Địa chỉ IP</th>
-                <th className="px-4 py-2.5">Chi tiết cảnh báo</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
-              {(Array.isArray(alerts.recentEvents) ? alerts.recentEvents : []).map((evt) => (
-                <tr key={evt.id} className="hover:bg-slate-50/80 transition">
-                  <td className="px-4 py-2 text-slate-500 whitespace-nowrap">
-                    <span className="flex items-center gap-1 font-mono text-[11px]">
-                      <Clock className="h-3 w-3 text-slate-400" />
-                      {formatDateTime(evt.createdAt)}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2 whitespace-nowrap">
-                    {getActionBadge(evt.action)}
-                  </td>
-                  <td className="px-4 py-2 font-semibold text-slate-800 whitespace-nowrap">
-                    {evt.username}
-                  </td>
-                  <td className="px-4 py-2 text-slate-600 whitespace-nowrap">
-                    <span className="flex items-center gap-1 font-mono text-[11px]">
-                      <Globe className="h-3 w-3 text-slate-400" />
-                      {evt.ipAddress}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2 text-slate-600 max-w-xs truncate" title={evt.detail}>
-                    {evt.detail || '—'}
-                  </td>
+          <div className="max-h-64 overflow-y-auto overflow-x-auto rounded-xl border border-slate-200">
+            <table className="w-full min-w-[450px] text-left text-xs">
+              <thead className="sticky top-0 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th className="px-4 py-2.5">Thời gian</th>
+                  <th className="px-4 py-2.5">Hành vi</th>
+                  <th className="px-4 py-2.5">Tài khoản</th>
+                  <th className="px-4 py-2.5">Địa chỉ IP</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white">
+                {(Array.isArray(alerts.recentEvents) ? alerts.recentEvents : []).map((evt) => (
+                  <tr key={evt.id} className="hover:bg-slate-50/80 transition">
+                    <td className="px-4 py-2 text-slate-500 whitespace-nowrap">
+                      <span className="flex items-center gap-1 font-mono text-[11px]">
+                        <Clock className="h-3 w-3 text-slate-400" />
+                        {formatDateTime(evt.createdAt)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2 whitespace-nowrap">
+                      {getActionBadge(evt.action)}
+                    </td>
+                    <td className="px-4 py-2 font-semibold text-slate-800 whitespace-nowrap">
+                      {evt.username}
+                    </td>
+                    <td className="px-4 py-2 text-slate-600 whitespace-nowrap">
+                      <span className="flex items-center gap-1 font-mono text-[11px]">
+                        <Globe className="h-3 w-3 text-slate-400" />
+                        {evt.ipAddress}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

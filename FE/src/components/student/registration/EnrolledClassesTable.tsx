@@ -97,7 +97,7 @@ export function EnrolledClassesTable({
                   const isCancelDisabled = Boolean(
                     (enr.cancelDeadline &&
                       currentTimestamp > new Date(enr.cancelDeadline).getTime()) ||
-                      enr.classStatus === 'IN_PROGRESS'
+                      (enr.classStatus && enr.classStatus !== 'OPEN')
                   );
                   return (
                     <tr key={enr.enrollmentId} className="hover:bg-slate-50/70 transition">

@@ -57,7 +57,6 @@ export function ClassRosterTab({
                 <th className="px-4 py-3">STT</th>
                 <th className="px-4 py-3">Mã sinh viên</th>
                 <th className="px-4 py-3">Họ và tên</th>
-                <th className="px-4 py-3">Email trường</th>
                 <th className="px-4 py-3">Thời gian ghi danh</th>
                 <th className="px-4 py-3">Trạng thái ghi danh</th>
               </tr>
@@ -72,7 +71,6 @@ export function ClassRosterTab({
                   <td className="px-4 py-2.5 font-medium text-slate-900">
                     {stu.fullName}
                   </td>
-                  <td className="px-4 py-2.5 text-slate-500">{stu.email}</td>
                   <td className="px-4 py-2.5 text-slate-500">
                     {formatDateTime(stu.enrolledAt)}
                   </td>

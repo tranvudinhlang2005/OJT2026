@@ -132,7 +132,8 @@ export function ScheduleSessionList({
                         Xem / Sửa điểm danh
                         <ChevronRight className="h-4 w-4" />
                       </button>
-                    ) : session.attendanceStatus === 'in_progress' ? (
+                    ) : session.attendanceStatus === 'in_progress' ||
+                      session.attendanceStatus === 'unknown' ? (
                       <button
                         type="button"
                         onClick={() => onOpenAttendance(session)}

@@ -11,7 +11,17 @@ export interface ClassCardProps {
 }
 
 export function ClassCard({ classItem, onOpenRoster, onOpenAttendance }: ClassCardProps) {
-  const isClosed = classItem.status === 'CLOSED';
+  const statusMap: Record<
+    ClassOffering['status'],
+    { label: string; variant: 'success' | 'neutral' | 'warning' | 'danger' | 'info' }
+  > = {
+    DRAFT: { label: 'Bản nháp', variant: 'neutral' },
+    OPEN: { label: 'Đang mở ĐK', variant: 'info' },
+    IN_PROGRESS: { label: 'Đang giảng dạy', variant: 'success' },
+    CLOSED: { label: 'Đã hoàn thành', variant: 'neutral' },
+    CANCELLED: { label: 'Đã hủy', variant: 'danger' },
+  };
+  const statusMeta = statusMap[classItem.status] ?? { label: classItem.status, variant: 'neutral' };
 
   return (
     <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 transition">
@@ -28,22 +38,21 @@ export function ClassCard({ classItem, onOpenRoster, onOpenAttendance }: ClassCa
               {classItem.course.name}
             </h3>
           </div>
-          <Badge variant={isClosed ? 'neutral' : 'success'}>
-            {isClosed ? 'Đã hoàn thành' : 'Đang hoạt động'}
-          </Badge>
+          <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
         </div>
 
         <div className="mt-4 space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-3">
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-slate-400" />
             <span>
-              {classItem.course.credits} Tín chỉ • Mã môn: {classItem.course.code}
+              {classItem.course.credits > 0 ? `${classItem.course.credits} Tín chỉ • ` : ''}Mã môn: {classItem.course.code}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-slate-400" />
             <span>
-              {classItem.semester} (Bắt đầu: {formatDate(classItem.startDate)})
+              {classItem.semester} ({formatDate(classItem.startDate)}
+              {classItem.endDate ? ` - ${formatDate(classItem.endDate)}` : ''})
             </span>
           </div>
           <div className="flex items-center gap-2">
